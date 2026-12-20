@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooty HQ</title>
+<meta name="claude:search" content="Prototype of an AI-picked RM9.90 lunch for a fast-food chain: a tap-only customer kiosk where AI shows two or three meals that keep a profit floor, and a manager view with one card per pilot outlet, a leaderboard, a map and an AI-written weekly mission per outlet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* === TOKENS: appetising A&W-style colours; AI is always blue === */
+:root{color-scheme:light;
+ --bg:light-dark(#fffaf3,#1f120b);--panel:light-dark(#ffffff,#2b1a10);--panel-2:light-dark(#fff5e8,#24160d);
+ --ink:light-dark(#2a2522,#fbefe2);--mut:light-dark(#72675f,#c4ab93);--line:light-dark(#f3e4d0,#45291a);
+ --rb:#e04a22;--rb-2:#c23a17;--or:#d96b27;--mu:#ffc12e;--cta:light-dark(#d96b27,#ff9a52);--cta-ink:light-dark(#fff,#2a1206);
+ --ok:light-dark(#23733a,#7fd88a);--ok-bg:light-dark(#e3f4e5,#16301b);
+ --warn:light-dark(#c06400,#ffbe5c);--warn-bg:light-dark(#fff0d6,#3a2a10);
+ --bad:light-dark(#b8241a,#ff8c7e);--bad-bg:light-dark(#fde3df,#3d1712);
+ --sim:light-dark(#6a4c93,#c3a6ec);
+ --ai:light-dark(#1c6fb8,#8fcaff);--ai-bg:light-dark(#e8f3fd,#132a3f);--ai-line:light-dark(#b9dbf7,#2a5378);
+ --bar:light-dark(#fcdcc0,#4a3426);--bar-hi:light-dark(#f07a1e,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}h2{font-size:22px;font-weight:800}h3{font-size:16px;font-weight:800}
+p{margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:13px}
+[hidden]{display:none!important}
+.sim{display:inline-block;color:var(--sim);font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.aib{display:inline-flex;align-items:center;gap:4px;background:var(--ai-bg);color:var(--ai);border:1px solid var(--ai-line);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.aib::before{content:"✦"}
+.lockb{display:inline-flex;align-items:center;gap:4px;background:light-dark(#f4ece2,#352218);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.lk{width:12px;height:12px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* === HEADER: brand, mode switch === */
+header{background:linear-gradient(100deg,#e04a22 0%,#ef7a1f 100%);color:#fff7ea;border-bottom:6px solid var(--mu)}
+header .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:48px;height:48px;border-radius:50%;background:#fff4e0;display:grid;place-items:center;overflow:hidden;flex:none}
+.mark svg{width:38px;height:38px}.mark img{width:100%;height:100%;object-fit:contain}
+header h1{font-size:26px;font-weight:900;letter-spacing:-.01em}
+header p{opacity:.85;font-size:13px}
+.modes{display:flex;background:rgba(120,30,0,.25);border-radius:14px;padding:4px;gap:4px}
+.modes button{border:0;background:transparent;color:#fff4e0;font-weight:800;padding:9px 16px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.modes button svg{width:20px;height:20px}
+.modes button[aria-selected=true]{background:#fff4e0;color:var(--rb)}
+
+main{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+
+/* === BUTTONS === */
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--mut)}
+.btn.ai{border-color:var(--ai-line);background:var(--ai-bg);color:var(--ai)}
+.btn.go{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#0d2412)}
+.btn:disabled{opacity:.55;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px -14px rgba(230,120,30,.35)}
+.card.ai{border:1.5px dashed var(--ai-line);background:linear-gradient(var(--ai-bg),var(--ai-bg)) padding-box}
+.card.ai h3{color:var(--ai)}
+
+/* === STATUS PILLS (always icon + word, never colour alone) === */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.watch{background:var(--warn-bg);color:var(--warn)}.pill.fix{background:var(--bad-bg);color:var(--bad)}
+.pill i{font-style:normal}
+
+/* === KIOSK MODE === */
+.kmode{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.demo{border:2px dashed light-dark(#f5cd98,#5a3a1e);border-radius:16px;padding:14px;display:grid;gap:14px;background:light-dark(#fff5e3,#24160d)}
+.demo .lbl{font-size:12px;font-weight:800;color:var(--mut)}
+.demo label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.demo select{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);min-height:44px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--panel);padding:8px 6px;min-height:44px;font-weight:700;font-size:14px}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--cta);color:var(--cta-ink)}
+.tog{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--or)}
+.demo .note{font-size:13px;color:var(--mut)}
+.kwrap{display:flex;justify-content:center}
+.kiosk{width:100%;max-width:480px;min-height:780px;background:light-dark(#fffaf2,#2b1a10);border:12px solid light-dark(#ffe1b8,#5a3a1e);outline:2px solid light-dark(#f8c487,#7a5230);border-radius:34px;box-shadow:0 26px 60px -28px rgba(240,130,30,.45);overflow:hidden;display:flex;flex-direction:column}
+.khead{background:linear-gradient(100deg,#e04a22,#ef7a1f);color:#fff7ea;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.khead .mark{width:40px;height:40px}.khead .mark svg{width:32px;height:32px}
+.khead b{font-size:22px;font-weight:900;display:block;line-height:1}
+.khead small{opacity:.85;font-size:13px}
+.khead .clock{margin-left:auto;text-align:right;font-weight:800;font-size:20px;line-height:1.1}
+.khead .clock small{display:block;font-weight:600;font-size:12px}
+.steps{display:flex;gap:6px;padding:12px 18px 0}
+.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--cta)}
+.kbody{flex:1;padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.kbody h2{font-size:26px;font-weight:900;letter-spacing:-.01em}
+.ktop{display:flex;align-items:center;gap:10px}
+.kback{border:0;background:var(--panel-2);border-radius:12px;width:44px;height:44px;font-size:22px;font-weight:900;flex:none}
+.needs{display:grid;gap:12px}
+.need{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:14px;border:3px solid var(--line);background:var(--panel-2);border-radius:22px;padding:10px 16px 10px 10px;text-align:left;min-height:112px;transition:transform .12s,border-color .12s}
+.need:hover{border-color:var(--cta);transform:translateY(-2px)}
+.need svg{width:120px;height:90px}
+.need b{display:block;font-size:24px;font-weight:900}
+.need small{display:block;color:var(--mut);font-weight:600;font-size:16px}
+.meals{display:grid;gap:12px}
+.meal{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;border:3px solid var(--line);background:var(--panel);border-radius:22px;padding:10px 14px 10px 10px;text-align:left;position:relative;transition:transform .12s,border-color .12s}
+.meal:hover{border-color:var(--or);transform:translateY(-2px)}
+.duo{position:relative;width:118px;height:92px;border-radius:18px}
+.duo svg{position:absolute;width:74px;height:74px}
+.duo svg:first-child{left:2px;top:12px}.duo svg:last-child{right:0;top:2px}
+.meal b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.meal small{display:block;color:var(--mut);font-weight:600;font-size:16px}
+.price{display:inline-block;width:max-content;margin-top:6px;background:var(--mu);color:#3a1d00;font-weight:900;border-radius:10px;padding:3px 10px;font-size:18px}
+.tag{font-style:normal;position:absolute;top:-11px;right:14px;background:var(--ai);color:light-dark(#fff,#0b2236);font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}
+.tag::before{content:"✦ "}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{border:3px solid var(--line);background:var(--panel);border-radius:22px;padding:12px;display:grid;justify-items:center;gap:4px;text-align:center;position:relative;transition:transform .12s,border-color .12s}
+.side:hover{border-color:var(--or);transform:translateY(-2px)}
+.side .ic{width:96px;height:80px;border-radius:16px;display:grid;place-items:center}.side .ic svg{width:70px;height:70px}
+.side b{font-size:17px;font-weight:800;line-height:1.15}
+.nothx{border:3px solid var(--line);background:var(--panel-2);border-radius:18px;min-height:60px;font-weight:800;font-size:18px}
+.tray{display:grid;gap:8px;border:3px solid var(--line);border-radius:22px;padding:12px}
+.tray div{display:flex;align-items:center;gap:12px;font-weight:700}
+.tray svg{width:46px;height:46px;flex:none}
+.tray .tot{border-top:2px dashed var(--line);padding-top:10px;justify-content:space-between;font-size:22px;font-weight:900}
+.pay{border:0;background:var(--ok);color:light-dark(#fff,#0d2412);border-radius:20px;min-height:70px;font-size:22px;font-weight:900}
+.done{flex:1;display:grid;place-items:center;text-align:center;gap:14px;align-content:center}
+.done svg{width:180px;height:110px}
+.done b{font-size:30px;font-weight:900;display:block}
+.kfoot{margin-top:auto;color:var(--mut);font-size:13px;text-align:center}
+@media (max-width:820px){.kmode{grid-template-columns:1fr}.kiosk{min-height:680px}.demo{order:2}}
+.khead b,.khead .clock{white-space:nowrap}
+@media (max-width:460px){.khead b{font-size:18px}.khead .clock{font-size:16px}.kbody h2{font-size:22px}}
+@media (max-width:420px){.need{grid-template-columns:90px 1fr}.need svg{width:90px;height:70px}.meal{grid-template-columns:92px 1fr}.duo{width:92px;height:76px}.duo svg{width:58px;height:58px}}
+
+/* === MANAGER: HQ OVERVIEW === */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-bottom:16px}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prog b{font-size:18px}
+.pbar{width:180px;height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--mu),var(--cta));border-radius:9px}
+.call{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hqai{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.hqai p{flex:1 1 360px;font-size:17px;font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-bottom:16px}
+.map{position:relative;aspect-ratio:16/11;border-radius:14px;overflow:hidden;background:light-dark(#fff4e4,#2a1b11)}
+.map svg.bgm{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);border:0;background:transparent;padding:0;display:grid;justify-items:center;gap:2px}
+.pin svg{width:38px;height:46px;filter:drop-shadow(0 3px 3px rgba(60,20,0,.3))}
+.pin span{font-size:12px;font-weight:800;background:var(--panel);border-radius:8px;padding:0 6px}
+.pin:hover svg{transform:translateY(-3px)}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:28px 150px minmax(0,1fr) 84px;gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:6px 4px;border-radius:12px}
+.brow:hover{background:var(--panel-2)}
+.rank{font-size:20px;font-weight:900;color:var(--mut);text-align:center}
+.brow .nm b{display:block;font-weight:800}.brow .nm small{color:var(--mut);font-size:12px}
+.btrack{position:relative;height:22px}
+.btrack i{position:absolute;top:2px;height:18px;background:var(--bar-hi)}
+.btrack .zero{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--mut)}
+.btrack .gol{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--ok)}
+.brow .v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dash{width:16px;border-top:2px dashed var(--ok)}.legend .sw{width:14px;height:10px;border-radius:3px;background:var(--bar-hi)}.legend .sw.dim{background:var(--bar)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ocard{border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:14px;text-align:left;display:grid;gap:10px;align-content:start;transition:transform .12s,border-color .12s;position:relative}
+.ocard:hover{transform:translateY(-3px);border-color:var(--mut)}
+.ocard.h-fix{border-top:6px solid var(--bad)}.ocard.h-watch{border-top:6px solid var(--warn)}.ocard.h-ok{border-top:6px solid var(--ok)}
+.ot{display:flex;align-items:center;gap:10px}
+.ot .ty{width:38px;height:38px;border-radius:12px;background:var(--panel-2);display:grid;place-items:center;flex:none;color:var(--ink)}
+.ot .ty svg{width:24px;height:24px}
+.ot b{display:block;font-size:17px}.ot small{color:var(--mut);font-size:13px}
+.ot .pill{margin-left:auto}
+.big b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}.big small{display:block;color:var(--mut);font-size:12px;margin-top:-2px}
+.meter{display:grid;grid-template-columns:78px minmax(0,1fr) 46px;white-space:nowrap;gap:8px;align-items:center;font-size:13px}
+.meter span{color:var(--mut);font-weight:600}
+.meter em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.mtrack{position:relative;height:10px;border-radius:9px;background:var(--line)}
+.mtrack i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.mtrack s{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--ink)}
+.omis{border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:grid;gap:6px}
+.omis p{font-weight:700}
+.omis .ph{color:var(--mut);font-weight:600}
+@media (max-width:900px){.row2{grid-template-columns:1fr}}
+@media (max-width:560px){.brow{grid-template-columns:24px 110px minmax(0,1fr) 70px;gap:6px}.tools{margin-left:0}}
+
+/* === MANAGER: ONE OUTLET === */
+.back{border:0;background:transparent;font-weight:800;color:var(--or);padding:8px 0;min-height:44px}
+.odh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.odh .ty{width:52px;height:52px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+.odh .ty svg{width:30px;height:30px}
+.odh h2{font-size:28px}
+.odh .rk{font-weight:800;color:var(--mut)}
+.odh .tools{margin-left:auto}
+.odg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.sumtxt{font-size:17px;font-weight:600;margin-top:8px;display:grid;gap:6px}
+.mtext{font-size:20px;font-weight:800;margin:8px 0}
+.goal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
+.goal b{font-size:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.charts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.chart h3{font-size:15px}.chart p{font-size:12px;color:var(--mut)}
+.chart svg{width:100%;height:auto;display:block;margin-top:6px}
+.chart text{font-family:Archivo,system-ui,sans-serif}
+.prev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1fr);gap:12px;margin-top:12px}
+.pv{border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:6px;justify-items:start;background:var(--panel-2)}
+.pv .k{font-size:12px;font-weight:800;color:var(--mut)}
+.pv .duo{width:96px;height:70px}.pv .duo svg{width:56px;height:56px}
+.pv b{font-size:14px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--ai-line);background:var(--ai-bg);color:var(--ai);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:700;min-height:40px}
+.chips button::before{content:"✦ "}
+@media (max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.prev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.odg{grid-template-columns:1fr}}
+
+/* === DRAWERS (dialogs) === */
+dialog.sheet{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(460px,100vw);max-width:100vw;border:0;padding:0;background:var(--panel);color:var(--ink);box-shadow:-20px 0 60px -20px rgba(40,10,0,.4)}
+dialog.sheet::backdrop{background:rgba(42,22,10,.35)}
+.shd{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.shd h2{font-size:20px}
+.shd .x{margin-left:auto;border:0;background:var(--panel-2);border-radius:12px;width:44px;height:44px;font-size:22px}
+.sbd{padding:16px;display:grid;gap:14px;align-content:start}
+.msgs{display:grid;gap:8px;min-height:120px}
+.m{padding:10px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;font-size:15px}
+.m.u{justify-self:end;background:var(--ink);color:var(--bg)}
+.m.a{background:var(--ai-bg);border:1px solid var(--ai-line)}
+.m.t{font-size:12px;color:var(--ai);padding:0 4px}
+.compose{display:flex;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0}
+.compose input{flex:1;border:2px solid var(--ai-line);border-radius:12px;padding:10px;min-height:44px;background:var(--panel)}
+.field{display:grid;gap:4px;font-weight:700;font-size:14px}
+.field input[type=number]{border:2px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--panel);width:140px}
+.field small{font-weight:500;color:var(--mut)}
+.rlist{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.take{font-size:17px;font-weight:700}
+.item{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.item p{font-size:14px}
+.prog2{color:var(--ai);font-weight:700}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:var(--mut)}
+
+/* === v6: KIOSK HOME (lunch hero + full menu), CART === */
+.kbody{gap:12px}
+.khead .mem{background:#fff7ea;color:#c23a17;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.hero{border-radius:24px;padding:14px;background:linear-gradient(160deg,light-dark(#fff1d2,#3a2414),light-dark(#ffe2b8,#4a2c14));border:2px solid light-dark(#f6cf8e,#6a4320);display:grid;gap:10px}
+.eyebrow{font-size:13px;font-weight:800;color:light-dark(#b4530f,#ffb26b)}
+.hero h2{font-size:28px;font-weight:900;margin:2px 0}
+.hero p{font-size:16px}
+.hq{font-weight:800}
+.moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mood{border:2px solid rgba(255,255,255,.7);border-radius:18px;padding:8px 6px 10px;display:grid;justify-items:center;gap:0;text-align:center;box-shadow:0 6px 14px -10px rgba(150,70,0,.6);transition:transform .12s}
+.mood:hover{transform:translateY(-3px)}
+.mood svg{width:96px;height:72px}
+.mood b{font-size:18px;font-weight:900}.mood small{font-size:12px;color:var(--mut);font-weight:600;line-height:1.2}
+.divider{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:800;font-size:14px}
+.divider::before,.divider::after{content:"";flex:1;border-top:2px dashed var(--line)}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cat{border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:8px 4px;display:grid;justify-items:center;gap:4px;text-align:center}
+.cat:hover{border-color:var(--cta)}
+.cat .ic{width:58px;height:50px;border-radius:12px;display:grid;place-items:center}.cat .ic svg{width:44px;height:44px}
+.cat b{font-size:12px;line-height:1.15;font-weight:700}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:8px 10px}
+.item .ic{width:64px;height:56px;border-radius:12px;display:grid;place-items:center}.item .ic svg{width:48px;height:48px}
+.item b{display:block;font-size:17px}.item small{color:var(--mut);font-weight:700;font-size:15px}
+.add{border:0;background:var(--cta);color:var(--cta-ink);font-weight:800;border-radius:12px;min-height:44px;padding:0 14px}
+.flash{color:var(--ok);font-weight:800;text-align:center}
+.cartbar{margin-top:auto;border:0;background:linear-gradient(100deg,#e04a22,#ef7a1f);color:#fff;box-shadow:0 10px 20px -12px rgba(200,70,10,.8);border-radius:18px;min-height:60px;display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:700}
+.cartbar .cnt{background:var(--mu);color:#3a1d00;border-radius:99px;min-width:28px;height:28px;display:grid;place-items:center;font-weight:900}
+.cartbar b{margin-left:auto;font-size:18px}.cartbar .go{color:#fff3c4;font-weight:900}
+.line{display:grid!important;grid-template-columns:auto 1fr auto 36px;gap:10px;align-items:center}
+.line .ics{display:flex}.line .ics svg{width:40px;height:40px;margin-right:-10px}
+.line b{display:block;font-size:15px}.line small{color:var(--mut);font-size:13px}
+.line .pr{font-weight:800}
+.rm{border:0;background:var(--panel-2);border-radius:10px;width:36px;height:36px;font-size:18px}
+.payrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.pay{background:var(--ok)}
+@media (max-width:460px){.mood svg{width:70px;height:54px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.payrow{grid-template-columns:1fr}}
+
+/* === v6: MANAGER TABS + ADVANCED === */
+.mtabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--line)}
+.mtabs a{padding:10px 18px;font-weight:800;color:var(--mut);text-decoration:none;border-radius:12px 12px 0 0;min-height:44px;display:inline-flex;align-items:center;margin-bottom:-2px;border:2px solid transparent}
+.mtabs a[aria-current=true]{color:var(--ink);background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel)}
+.advhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.advhead .seg{min-width:min(420px,100%)}
+.advq{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.advq h2{font-size:26px}
+.presets{max-width:480px;margin-bottom:16px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.phero{display:grid;gap:4px;align-content:start}
+.phero>b{font-size:52px;font-weight:900;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.phero.h-ok>b{color:var(--ok)}.phero.h-watch>b{color:var(--warn)}.phero.h-fix>b{color:var(--bad)}
+.phero>.pill{justify-self:start}
+.tdm{margin-top:14px;display:grid;gap:6px}
+.tdl{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.mtrack.big{height:16px}
+.mtrack .okz{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:light-dark(#d9efd9,#1c3a20)}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:4px;align-content:start;box-shadow:0 6px 18px -14px rgba(230,120,30,.35)}
+.tile small{color:var(--mut);font-weight:700;font-size:13px}
+.tile b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.tile .of{font-size:16px;color:var(--mut);font-weight:700}
+.tile em{font-style:normal;font-size:13px}
+.adj summary{cursor:pointer;min-height:32px}
+.sliders{display:grid;gap:12px;margin:12px 0}
+.sliders input{width:100%;accent-color:var(--cta)}
+.hb{display:grid;gap:8px;margin-top:10px}
+.hbr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 72px;gap:10px;align-items:center;font-size:14px}
+.hbr span:first-child{color:var(--mut);font-weight:600;line-height:1.2}
+.hbr.on span:first-child{color:var(--ink);font-weight:800}
+.hbr b{text-align:right;font-variant-numeric:tabular-nums}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pstep{border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:14px;position:relative;opacity:.72}
+.pstep b{font-size:22px;font-weight:900}
+.pstep.ok b{color:var(--ok)}.pstep.watch b{color:var(--warn)}.pstep.fix b{color:var(--bad)}
+.pstep p{font-size:14px;margin:4px 0}.pstep small{color:var(--mut);font-size:13px}
+.pstep.cur{opacity:1;border-width:3px;box-shadow:0 10px 24px -16px rgba(230,120,30,.6)}
+.pstep.cur.ok{border-color:var(--ok)}.pstep.cur.watch{border-color:var(--warn)}.pstep.cur.fix{border-color:var(--bad)}
+.here{position:absolute;top:-12px;left:12px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}
+.kpis,.risks{display:grid}
+.kpi,.risk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.2fr) 96px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.risk{grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 96px}
+.kn b,.kv b{display:block;font-size:15px}.kn small,.kv small,.kbar small{display:block;color:var(--mut);font-size:12px}
+.kbar{display:grid;gap:6px}
+.kpi .pill,.risk .pill{justify-self:end}
+.pill.na{background:var(--panel-2);color:var(--mut)}
+.quest{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;margin-top:18px;border-style:dashed;background:light-dark(#fffaf0,#24160d)}
+.quest .lockb{grid-row:span 2;align-self:start}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;grid-column:2}
+.qchips span{background:var(--panel-2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700}
+@media (max-width:900px){.pgrid,.tiles3,.path{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.risk{grid-template-columns:1fr}.kpi .pill,.risk .pill{justify-self:start}.quest{grid-template-columns:1fr}.qchips{grid-column:1}}
+
+.menulink{border:0;background:transparent;color:var(--cta);font-weight:800;min-height:44px;text-align:center}
+.sofar{margin-top:auto;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:18px;padding:10px 12px;background:var(--panel-2)}
+.sofar .ics{display:flex}.sofar .ics svg{width:40px;height:40px;margin-right:-10px}
+.sofar small{display:block;color:var(--mut);font-size:12px;font-weight:700}.sofar b{font-size:15px}
+.sliders label{display:block}.sliders input{display:block;margin-top:6px}
+@media (max-width:560px){.hbr{grid-template-columns:minmax(0,1fr) 64px;gap:4px 8px}.hbr span:first-child{grid-column:1/-1}.charts{grid-template-columns:1fr}}
+
+/* === v7: ADVANCED, one thing at a time === */
+#advBody{max-width:860px}
+.adv7,#advBody{display:grid;gap:14px}
+.ask h2{font-size:28px;font-weight:900}
+.ask p{color:var(--mut);margin-top:4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#advBody .presets{margin:0}
+.answer{background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--ok);border-radius:20px;padding:18px 20px;display:grid;gap:6px;box-shadow:0 10px 26px -18px rgba(230,120,30,.5)}
+.answer.h-watch{border-left-color:var(--warn)}.answer.h-fix{border-left-color:var(--bad)}
+.answer .pill{justify-self:start}
+.answer .num{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.answer.h-ok .num{color:var(--ok)}.answer.h-watch .num{color:var(--warn)}.answer.h-fix .num{color:var(--bad)}
+.answer .num .of{font-size:22px;color:var(--mut)}
+.answer p{font-size:17px}
+.minipath{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:800}
+.minipath span{padding:4px 12px;border-radius:99px;background:var(--panel-2);color:var(--mut);opacity:.7}
+.minipath span.cur{opacity:1}.minipath .ok.cur{background:var(--ok-bg);color:var(--ok)}.minipath .watch.cur{background:var(--warn-bg);color:var(--warn)}.minipath .fix.cur{background:var(--bad-bg);color:var(--bad)}
+.minipath i{font-style:normal;color:var(--mut)}
+.todo{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;background:light-dark(#fff3e2,#2a1a0f);border-radius:16px;padding:14px 16px}
+.todo>b{color:var(--cta);font-size:15px}
+.fixes{display:grid;gap:8px}
+.fix{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.fix:hover{border-color:var(--cta)}
+.fix b{display:block;font-size:15px}.fix small{color:var(--mut)}.fix em{font-style:normal;color:var(--cta);font-weight:800}
+.dot{width:12px;height:12px;border-radius:50%}.dot.d-fix{background:var(--bad)}.dot.d-watch{background:var(--warn)}
+.linkbtn{border:0;background:transparent;color:var(--cta);font-weight:800;padding:0;text-decoration:underline}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px;font-weight:800}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--panel-2);color:var(--cta);font-weight:900;flex:none}
+details.more[open]>summary::before{content:"−"}
+details.more>summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:700;background:var(--panel-2);border-radius:99px;padding:2px 10px}
+details.more .mbody{padding:0 16px 16px;display:grid;gap:12px}
+details.more .tiles3{margin:0}
+.quest7{margin-top:18px;max-width:860px;border-style:dashed}
+.quest7 .qchips{grid-column:auto}
+@media (max-width:600px){.answer .num{font-size:44px}.todo{grid-template-columns:1fr}.ask h2{font-size:24px}}
+/* === v8: STEP-BY-STEP ADVANCED, MENU EDITOR === */
+.num input::placeholder{color:var(--mut);opacity:.55;font-weight:500;font-style:italic}
+.stepper{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px 6px 6px;min-height:44px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
+.stepper button i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);color:var(--mut);font-weight:900}
+.stepper button.past i{background:var(--ok-bg);color:var(--ok)}
+.stepper button[aria-current=step]{border-color:var(--cta);color:var(--ink)}
+.stepper button[aria-current=step] i{background:var(--cta);color:var(--cta-ink)}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide>div{background:var(--panel-2);border-radius:14px;padding:10px 14px;display:grid;gap:2px;font-size:15px}
+.guide b{font-size:13px;color:var(--cta)}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn.next{background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
+.stepnav .done{font-weight:800;color:var(--ok);align-self:center}
+.impact{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--ok);border-radius:16px;padding:12px 16px}
+.impact b{font-size:30px;font-weight:900;color:var(--ok)}.impact b small{font-size:16px;color:var(--mut)}
+.mtable{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mhead,.mrow{display:grid;grid-template-columns:52px minmax(0,1.6fr) 120px 170px 90px;gap:10px;align-items:center;padding:8px 12px}
+.mhead{font-size:12px;font-weight:800;color:var(--mut);background:var(--panel-2)}
+.mrow{border-top:1px solid var(--line)}
+.mrow.off{opacity:.45}
+.mrow .ic{width:48px;height:42px;border-radius:10px;display:grid;place-items:center}.mrow .ic svg{width:36px;height:36px}
+.mrow .nm b{display:block;font-size:15px}.mrow .nm small{color:var(--mut);font-size:12px}
+.new{font-style:normal;background:var(--cta);color:var(--cta-ink);font-size:11px;border-radius:99px;padding:1px 7px;vertical-align:2px}
+.num{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);font-weight:700}
+.num input{width:80px;border:2px solid var(--line);border-radius:10px;padding:6px;min-height:40px;background:var(--panel);font-weight:700}
+.num input:focus{border-color:var(--cta)}
+.src{font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px;background:var(--panel-2);color:var(--mut)}
+.src.sup{background:var(--ok-bg);color:var(--ok)}
+.onm{display:flex;align-items:center;gap:8px}.onm input{width:22px;height:22px;accent-color:var(--cta)}
+.addf,.rulesf{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.addf label,.rulesf label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.addf input,.addf select,.rulesf input{border:2px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--panel)}
+.addf .tog{grid-column:1/-1}.addf p{grid-column:1/-1}
+.rulesf{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rulesf .lbl{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+@media (max-width:760px){.guide,.addf,.rulesf{grid-template-columns:1fr}.mhead{display:none}.mrow{grid-template-columns:48px 1fr;row-gap:6px}.mrow .num,.mrow .onm{grid-column:2}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header><div class="in">
+  <div class="brand"><span class="mark" id="mark"></span><div><h1>Rooty HQ</h1><p>Rooty Meal Builder pilot · A&amp;W Malaysia prototype</p></div></div>
+  <div class="modes" role="tablist" aria-label="Who is using it">
+    <button id="m-kiosk" role="tab" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="16" rx="2"/><path d="M9 21.5h6M12 18.5v3"/></svg>Customer kiosk</button>
+    <button id="m-admin" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg>Manager</button>
+  </div>
+</div></header>
+
+<main>
+<!-- CUSTOMER KIOSK -->
+<section id="v-kiosk" class="kmode" aria-label="Customer kiosk">
+  <div class="demo" aria-label="Demo controls">
+    <div class="lbl">DEMO CONTROLS · customers don't see this</div>
+    <label>Outlet<select id="dOutlet"></select></label>
+    <div class="field" style="gap:6px"><span>Time</span><div class="seg" id="dTime"><button type="button" data-v="lunch" aria-pressed="true">11:45 am</button><button type="button" data-v="aft" aria-pressed="false">3:30 pm</button></div></div>
+    <label class="tog"><input type="checkbox" id="dBusy"> Kitchen is busy</label>
+    <label class="tog"><input type="checkbox" id="dMember"> App member scanned QR</label>
+    <p class="note">The lunch picks change by outlet, time, kitchen load and member. No lunch set under the RM3 profit rule is ever shown.</p>
+    <button class="btn" type="button" id="toMgr">See this outlet as manager</button>
+  </div>
+  <div class="kwrap"><div class="kiosk" id="kiosk" aria-live="polite"></div></div>
+</section>
+
+<!-- MANAGER -->
+<section id="v-admin" hidden aria-label="Manager view">
+  <nav class="mtabs" aria-label="Manager pages"><a href="#manager" id="t-over">Overview</a><a href="#advanced-1" id="t-adv">Advanced</a></nav>
+  <div id="adv" hidden>
+    <div class="advhead"><ol class="stepper" id="advTabs"><li><button type="button" data-v="1"><i>1</i>Menu &amp; costs</button></li><li><button type="button" data-v="2"><i>2</i>Rules</button></li><li><button type="button" data-v="3"><i>3</i>Which meals pass</button></li><li><button type="button" data-v="4"><i>4</i>Making money?</button></li><li><button type="button" data-v="5"><i>5</i>Pilot working?</button></li></ol>
+      <div class="tools"><button class="btn ai" type="button" data-open="dAi">✦ Ask AI</button><button class="btn ai" type="button" data-open="dNews">✦ This week's news</button></div></div>
+    <div id="advBody"></div>
+    <details class="more quest7"><summary><span>Phase 2 · Rooty Quest: bring lunch buyers back</span><em>after a Go decision</em></summary><div class="mbody"><p class="small mut">Game-style missions in A&amp;W's existing points app. The AI picks the next mission for each member stage. Menu prices stay the same for everyone.</p>
+      <div class="qchips"><span>🎁 Welcome surprise</span><span>🍔 Weekly lunch missions</span><span>👋 Comeback reward</span><span>📅 8-week season</span><span>👥 Lunch buddies</span><span>🏅 Limited collectibles</span></div></div></details>
+  </div>
+  <div id="hq">
+    <div class="strip">
+      <div class="prog"><b>Pilot day 12 of 28</b><div class="pbar" role="img" aria-label="12 of 28 days done"><i style="width:43%"></i></div><span class="sim">Simulated data</span></div>
+      <div class="call" id="call"></div>
+      <div class="tools">
+        <button class="btn ai" type="button" data-open="dAi">✦ Ask AI</button>
+        <button class="btn ai" type="button" data-open="dNews">✦ This week's news</button>
+        <button class="btn" type="button" data-open="dRules"><svg class="lk" viewBox="0 0 12 12"><rect x="1.5" y="5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Rules</button>
+      </div>
+    </div>
+    <div class="card ai hqai" id="hqai"></div>
+    <div class="row2">
+      <div class="card">
+        <div class="hd"><h2>Pilot outlets</h2><span class="small mut">Tap a pin</span></div>
+        <div class="map" id="map"></div>
+        <p class="small mut" style="margin-top:8px">Map is for illustration. Pin colour = health.</p>
+      </div>
+      <div class="card">
+        <div class="hd"><h2>Leaderboard</h2><span class="small mut">Extra profit a day vs control</span></div>
+        <div class="board" id="board"></div>
+        <div class="legend"><span><i class="sw"></i>Extra profit a day</span><span><i class="dash"></i>Go line RM10</span></div>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div id="od" hidden>
+    <button class="back" type="button" id="back">← All outlets</button>
+    <div class="odh" id="odh"></div>
+    <div class="odg">
+      <div class="card ai"><h3>✦ AI summary</h3><div class="sumtxt" id="odSum"></div></div>
+      <div class="card ai" id="odMis"></div>
+    </div>
+    <div class="hd"><h2>How it compares</h2><span class="sim">Simulated data</span></div>
+    <div class="charts" id="charts"></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="hd"><h2>What customers see here</h2><button class="btn" type="button" id="openK">Open this kiosk</button></div>
+      <p class="small mut">Top meal for each mood at the lunch rush, and the side offered first. ✦ marks what the approved mission changed.</p>
+      <div class="prev" id="prev"></div>
+    </div>
+    <div class="chips" id="odChips"></div>
+  </div>
+</section>
+</main>
+<footer>Prototype for the Kabel DXP case on A&amp;W Malaysia. Menu prices from the A&amp;W app (18 Dec 2026). Food cost, outlet profiles and all pilot numbers are team estimates or simulated demo data, not A&amp;W results. Illustrations drawn for this prototype.</footer>
+
+<!-- DRAWER: ASK AI (managers only) -->
+<dialog class="sheet" id="dAi" aria-label="Ask AI">
+  <div class="shd"><h2 style="color:var(--ai)">✦ Ask Rooty AI</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbd">
+    <p class="small mut" id="aiState">Real AI. It reads the simulated pilot and the live rules, and can test prices.</p>
+    <div class="chips" id="chips"></div>
+    <div class="msgs" id="msgs"></div>
+    <form class="compose" id="compose"><input id="q" placeholder="Ask Rooty…" autocomplete="off" aria-label="Your question"><button class="btn ai" id="send" type="submit">Send</button></form>
+  </div>
+</dialog>
+
+<!-- DRAWER: RULES (set by management) -->
+<dialog class="sheet" id="dRules" aria-label="Rules">
+  <div class="shd"><h2>Rules</h2><span class="lockb"><svg class="lk" viewBox="0 0 12 12"><rect x="1.5" y="5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Set by management</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbd">
+    <label class="field">Lunch price (RM)<input type="number" id="price" value="9.90" step="0.10" min="5" max="20"></label>
+    <label class="field">Minimum profit per meal (RM)<input type="number" id="floor" value="3.00" step="0.10" min="0"><small>The AI never shows a meal below this.</small></label>
+    <div class="field"><span>Meal</span><div class="seg" id="fmt"><button type="button" data-v="2" aria-pressed="true">Main + drink</button><button type="button" data-v="3" aria-pressed="false">Main + side + drink</button></div></div>
+    <label class="field">Side add-on price (RM)<input type="number" id="addp" value="2.90" step="0.10" min="0"></label>
+    <details><summary><b>Team estimates</b></summary>
+      <div class="sbd" style="padding:10px 0 0">
+        <label class="field">Food cost, % of menu price: <output id="ratioV">46%</output><input type="range" id="ratio" min="30" max="50" step="1" value="46"></label>
+        <label class="field">Side and drink cost vs a main: <output id="liteV">70%</output><input type="range" id="lite" min="50" max="100" step="5" value="70"></label>
+        <ul class="rlist small" id="profiles"></ul>
+      </div>
+    </details>
+    <div class="card"><h3>How the kiosk picks</h3><ul class="rlist small" style="margin-top:6px">
+      <li>Score: what sells together 50%, fits the time 20%, low food cost 30%.</li>
+      <li>Lunch rush or busy kitchen: 2 choices, slow items hidden. Afternoon: 3 choices.</li>
+      <li>The mood the customer taps and the outlet type move items up.</li>
+      <li>Prototype ranks with team estimates. In the pilot, it learns from A&amp;W's POS orders.</li></ul></div>
+    <div class="card"><h3>Hidden at the lunch rush now</h3><ul class="rlist small" id="hiddenList" style="margin-top:6px"></ul></div>
+  </div>
+</dialog>
+
+<!-- DRAWER: THIS WEEK'S NEWS (AI + web search) -->
+<dialog class="sheet" id="dNews" aria-label="This week's news">
+  <div class="shd"><h2 style="color:var(--ai)">✦ This week's news</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="sbd">
+    <p class="small mut">The AI searches the web for rival and policy news from the last 7 days, then says what it means for A&amp;W.</p>
+    <button class="btn ai" type="button" id="briefBtn">✦ Search the web now</button>
+    <div id="brief"></div>
+  </div>
+</dialog>
+
+<script>
+{
+// ---------- MENU (prices observed in the A&W app, 18 Dec 2026) ----------
+let MENU=[
+ {id:'M01',name:'Coney in Cup (Chicken)',slot:'main',price:9.90,pack:0.20,prep:'fast'},
+ {id:'M02',name:'Coney in Cup (Beef)',slot:'main',price:10.90,pack:0.20,prep:'fast'},
+ {id:'M03',name:'Beef Burger',slot:'main',price:8.50,pack:0.20,prep:'fast'},
+ {id:'M04',name:'Cheese Burger',slot:'main',price:9.50,pack:0.20,prep:'fast'},
+ {id:'M05',name:'Chicken Burger',slot:'main',price:10.50,pack:0.20,prep:'slow'},
+ {id:'M06',name:'Fish Sandwich',slot:'main',price:13.90,pack:0.20,prep:'slow'},
+ {id:'M07',name:'Classic Chicken Frank',slot:'main',price:6.90,pack:0.20,prep:'fast'},
+ {id:'M08',name:'Chicken Coney',slot:'main',price:10.90,pack:0.20,prep:'fast'},
+ {id:'M09',name:'6 pcs Chicken Nuggets',slot:'main',price:9.90,pack:0.20,prep:'fast'},
+ {id:'S01',name:'Fries',slot:'side',price:6.50,pack:0.10,prep:'fast'},
+ {id:'S02',name:'Curly Fries',slot:'side',price:7.50,pack:0.10,prep:'fast'},
+ {id:'S03',name:'Nasi Aroma',slot:'side',price:3.50,pack:0.10,prep:'fast'},
+ {id:'S04',name:'Onion Rings',slot:'side',price:9.90,pack:0.10,prep:'slow'},
+ {id:'S05',name:'Mashed Potato',slot:'side',price:3.50,pack:0.10,prep:'fast'},
+ {id:'S06',name:'Kentang Popcorn',slot:'side',price:5.50,pack:0.10,prep:'fast'},
+ {id:'D01',name:'A&W RB (600ml)',slot:'drink',price:7.90,pack:0.10,prep:'fast'},
+ {id:'D02',name:'RB Float',slot:'drink',price:8.40,pack:0.10,prep:'fast'},
+ {id:'D03',name:'Teh Tarik',slot:'drink',price:5.90,pack:0.10,prep:'fast'},
+ {id:'D04',name:'Vanilla Sundae',slot:'drink',price:4.90,pack:0.10,prep:'fast'},
+ {id:'D05',name:'RB (mug)',slot:'drink',price:6.90,pack:0.10,prep:'fast'},
+ {id:'D06',name:'Mineral Water',slot:'drink',price:3.50,pack:0.10,prep:'fast'},
+ {id:'D07',name:'Black Coffee',slot:'drink',price:3.90,pack:0.10,prep:'fast'}];
+const RB=['D01','D02','D05'],BURG=['M03','M04','M05'],DOGS=['M01','M02','M07','M08'];
+const RULES=[
+ [m=>true,RB,.90,'Root Beer goes with any main'],
+ [m=>BURG.includes(m),['S01'],.85,'Burger and fries are a classic pair'],
+ [m=>BURG.includes(m),['S02'],.80,'Burger + Curly Fries'],
+ [m=>DOGS.includes(m),['S02'],.85,'Frank or Coney + Curly Fries'],
+ [m=>['M07','M08'].includes(m),['S01'],.75,'Frank or Coney + Fries'],
+ [m=>m==='M09',['S01'],.80,'Nuggets + Fries'],
+ [m=>m==='M06',['S01'],.75,'Fish Sandwich + Fries'],
+ [m=>['M05','M09'].includes(m),['S05'],.70,'Chicken Burger or Nuggets + Mashed Potato'],
+ [m=>['M03','M04'].includes(m),['S04'],.70,'Beef or Cheese Burger + Onion Rings'],
+ [m=>m==='M07',['S06'],.60,'Chicken Frank + Kentang Popcorn'],
+ [m=>true,['S03'],.45,'Any main + Nasi Aroma'],
+ [m=>true,['D03'],.60,'Any main + Teh Tarik'],
+ [m=>true,['D04'],.50,'Any main + Vanilla Sundae'],
+ [m=>true,['D07'],.40,'Any main + Black Coffee'],
+ [m=>true,['D06'],.30,'Any main + Mineral Water']];
+const pairRule=(a,b)=>{for(const x of RULES){if(x[0](a)&&x[1].includes(b))return x}return null};
+const pairRaw=(a,b)=>{const x=pairRule(a,b);return x?x[2]:null};
+const pairScore=(a,b)=>pairRaw(a,b)??pairRaw(b,a)??.5;
+const FIT={lunch:{M01:.8,M02:.8,M03:.9,M04:.9,M05:.5,M06:.4,M07:.9,M08:.8,M09:.8,S01:.8,S02:.7,S03:.9,S04:.3,S05:.6,S06:.6,D01:.8,D02:.5,D03:.8,D04:.3,D05:.9,D06:.7,D07:.5},
+ aft:{M01:.9,M02:.8,M03:.6,M04:.6,M05:.5,M06:.5,M07:.9,M08:.8,M09:.8,S01:.7,S02:.9,S03:.3,S04:.7,S05:.5,S06:.8,D01:.7,D02:1,D03:.6,D04:.9,D05:.7,D06:.4,D07:.6}};
+const SLOTN={main:'Main',side:'Side',drink:'Drink'};
+// ---------- categories and simple flat icons (drawn for this prototype) ----------
+// Original flat food illustrations, drawn for this prototype (no brand artwork)
+const ICON_IN={
+ burger:'<path d="M10 30c0-11 10-18 22-18s22 7 22 18z" fill="#f3a73b"/><path d="M15 25c2-6 8-9 15-10" stroke="#ffd27a" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#fff3d6"><ellipse cx="24" cy="20" rx="1.9" ry="1.1"/><ellipse cx="33" cy="17" rx="1.9" ry="1.1"/><ellipse cx="41" cy="21" rx="1.9" ry="1.1"/><ellipse cx="30" cy="24" rx="1.9" ry="1.1"/></g><path d="M8 31h48l-3 4-4-2-4 3-4-2-4 3-4-2-4 3-4-2-4 3-4-2-4 2z" fill="#6cbf45"/><rect x="9" y="35" width="46" height="8" rx="4" fill="#7a3b1b"/><path d="M11 35h42l-5 6-4-3-5 6-5-5-5 5-5-5-5 4z" fill="#ffc12e"/><path d="M10 44h44c0 5-4 8-9 8H19c-5 0-9-3-9-8z" fill="#e9952f"/>',
+ coney:'<path d="M8 32c0-5 5-8 10-8h28c5 0 10 3 10 8s-5 10-10 10H18C13 42 8 37 8 32z" fill="#f3a73b"/><rect x="9" y="25" width="46" height="9" rx="4.5" fill="#c4471f"/><path d="M14 27h30" stroke="#e46b3c" stroke-width="2" stroke-linecap="round"/><path d="M13 29l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3" stroke="#ffc12e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 37h52l-5 15H11z" fill="#fff8ec"/><path d="M6 37h52l-1 4H7z" fill="#e9dcc6"/><path d="M9 45h46" stroke="#e0412f" stroke-width="3"/>',
+ chicken:'<path d="M8 40h48l-4 13H12z" fill="#e0412f"/><path d="M8 40h48v3H8z" fill="#b8301f"/><path d="M12 39c-2-6 3-10 8-9 3-4 10-3 11 2 1 5-3 8-8 8-4 1-10 3-11-1z" fill="#eaa043"/><path d="M28 38c-1-6 4-9 9-8 4-3 11-1 11 4 1 5-4 7-8 7s-11 2-12-3z" fill="#f2b453"/><path d="M41 40c0-5 5-8 9-6 4 1 6 5 4 8-2 2-12 2-13-2z" fill="#df9038"/><g fill="#c87a25"><circle cx="18" cy="34" r="1.1"/><circle cx="35" cy="33" r="1.1"/><circle cx="48" cy="37" r="1.1"/><circle cx="23" cy="36" r="1"/></g><path d="M42 18v6c0 2 3 3 7 3s7-1 7-3v-6" fill="#e0412f"/><ellipse cx="49" cy="18" rx="7" ry="3" fill="#ffc12e"/>',
+ fries:'<g fill="#ffc12e"><rect x="18" y="10" width="5" height="26" rx="1.5" transform="rotate(-8 20 23)"/><rect x="25" y="7" width="5" height="28" rx="1.5"/><rect x="32" y="8" width="5" height="27" rx="1.5" transform="rotate(6 34 21)"/><rect x="39" y="12" width="5" height="24" rx="1.5" transform="rotate(12 41 24)"/></g><g fill="#f0a020"><rect x="27.5" y="7" width="1.6" height="28"/><rect x="34.5" y="9" width="1.6" height="26" transform="rotate(6 34 21)"/></g><path d="M14 26h36l-5 28H19z" fill="#e0412f"/><path d="M14 26c6 5 12 6 18 6s12-1 18-6" fill="#c32f1f"/><path d="M24 43c3 2 5 2.6 8 2.6s5-.6 8-2.6" stroke="#ffc12e" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ rice:'<path d="M12 32c0-10 9-16 20-16s20 6 20 16z" fill="#fffdf6"/><g stroke="#e3d6bd" stroke-width="1.6" stroke-linecap="round"><path d="M22 24l2-1"/><path d="M30 20h2"/><path d="M38 25l2 1"/><path d="M27 28l2-1"/><path d="M42 30h2"/></g><path d="M33 19c3-3 7-3 8 0-3 2-6 2-8 0z" fill="#6cbf45"/><path d="M17 31c2-5 9-6 12-1z" fill="#d9822b"/><path d="M8 32h48c0 11-10 19-24 19S8 43 8 32z" fill="#f26a1b"/><path d="M14 37h36" stroke="#ffc12e" stroke-width="3" stroke-linecap="round"/><rect x="24" y="50" width="16" height="4" rx="2" fill="#c4471f"/>',
+ rootbeer:'<path d="M44 25h5c4 0 7 3 7 7v6c0 4-3 7-7 7h-5" stroke="#e7d9c3" stroke-width="5" fill="none"/><path d="M13 18h32v30c0 3-2 6-6 6H19c-4 0-6-3-6-6z" fill="#7a3416"/><rect x="17" y="25" width="4" height="23" rx="2" fill="#b0603a"/><rect x="23" y="27" width="2" height="17" rx="1" fill="#b0603a" opacity=".6"/><g fill="#c98a5f"><circle cx="35" cy="31" r="1.3"/><circle cx="38" cy="39" r="1"/><circle cx="33" cy="45" r="1.2"/></g><path d="M10 18c0-5 4-8 8-7 1-3 5-5 9-4 3-3 9-3 11 0 4-1 8 2 8 6 2 1 3 3 3 5 0 3-2 4-4 4H13c-2 0-3-2-3-4z" fill="#fff6e3"/><path d="M17 21c0 3 1 6 2.5 6S22 24 22 21z" fill="#fff6e3"/><path d="M35 21c0 2 1 5 2 5s2-3 2-5z" fill="#fff6e3"/>',
+ drink:'<path d="M37 5l-4 15" stroke="#e0412f" stroke-width="4" stroke-linecap="round"/><path d="M18 18c2-4 8-6 14-6s12 2 14 6z" fill="#f4e6cf"/><rect x="14" y="18" width="36" height="6" rx="3" fill="#fff6e3"/><path d="M16 24h32l-4 28c0 2-2 3-4 3H24c-2 0-4-1-4-3z" fill="#c98a4e"/><path d="M17.5 32h29l-1.5 11h-26z" fill="#fff6e3"/><path d="M24 37.5h16" stroke="#e0412f" stroke-width="3" stroke-linecap="round"/>',
+ dessert:'<path d="M14 34h36l-6 20H20z" fill="#f26a1b"/><path d="M16 40h32" stroke="#ffc12e" stroke-width="3"/><path d="M16 34c-1-5 3-8 7-8 0-5 5-8 9-8 4 0 8 3 8 7 4 0 8 3 7 9z" fill="#fff8ec"/><path d="M21 30c4 2 10 2 14 0M25 24c3 1.5 7 1.5 10 0" stroke="#efdcbf" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 33c3-2 5 2 8 0s5 2 8 0 5 2 8 0 4 1 5 0" stroke="#7a3416" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="14" r="4.5" fill="#d72f24"/><path d="M33 10c1-3 3-5 6-6" stroke="#5a8f2e" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="31.5" cy="12.5" r="1.2" fill="#ff8a7a"/>'};
+const ICON=Object.fromEntries(Object.entries(ICON_IN).map(([k,v])=>[k,`<svg viewBox="0 0 64 64">${v}</svg>`]));
+const TINT={burger:'light-dark(#ffe9c7,#4a3015)',coney:'light-dark(#ffdcd2,#4a2016)',chicken:'light-dark(#ffe6cc,#4a2c14)',fries:'light-dark(#fff1bd,#4a3a10)',rice:'light-dark(#e9f4d8,#26341a)',rootbeer:'light-dark(#f3dfcf,#3e2416)',drink:'light-dark(#efe4f6,#33263e)',dessert:'light-dark(#ffe1ea,#47202c)'};
+// Logo slot: put an official logo URL here if the team has the right to use it; otherwise our own mug mark shows.
+const LOGO_URL='';
+const SPARK=(x,y,s,c)=>`<path d="M${x} ${y-s}l${s*.28} ${s*.72} ${s*.72} ${s*.28} -${s*.72} ${s*.28} -${s*.28} ${s*.72} -${s*.28} -${s*.72} -${s*.72} -${s*.28} ${s*.72} -${s*.28}z" fill="${c||'#1c6fb8'}"/>`;
+const HERO=`<svg viewBox="0 0 200 120"><rect x="8" y="98" width="184" height="12" rx="6" fill="#c8261c"/><rect x="14" y="93" width="172" height="7" rx="3.5" fill="#e0412f"/><g transform="translate(8 36) scale(1.15)">${ICON_IN.coney}</g><g transform="translate(96 6) scale(1.38)">${ICON_IN.rootbeer}</g>${SPARK(178,22,9)}${SPARK(164,40,5)}</svg>`;
+const ART={
+ kiosk:`<svg viewBox="0 0 150 110"><circle cx="75" cy="58" r="48" style="fill:light-dark(#ffe9c7,#3a2414)"/><g transform="translate(14 40) scale(.95)">${ICON_IN.burger}</g><g transform="translate(66 18) scale(1.15)">${ICON_IN.rootbeer}</g>${SPARK(132,18,8)}</svg>`,
+ today:`<svg viewBox="0 0 150 110"><circle cx="75" cy="58" r="48" style="fill:light-dark(#e8f3fd,#132a3f)"/><rect x="38" y="40" width="74" height="50" rx="8" fill="#fff" stroke="#b9dbf7" stroke-width="2"/><rect x="48" y="70" width="10" height="12" rx="2" fill="#e0412f"/><rect x="63" y="60" width="10" height="22" rx="2" fill="#ffc12e"/><rect x="78" y="52" width="10" height="30" rx="2" fill="#2a7d32"/><rect x="93" y="62" width="10" height="20" rx="2" fill="#ffc12e"/>${SPARK(118,30,9)}</svg>`,
+ brief:`<svg viewBox="0 0 120 96"><rect x="14" y="14" width="70" height="72" rx="6" fill="#fff" stroke="#e9dcc6" stroke-width="2"/><rect x="24" y="24" width="50" height="10" rx="2" fill="#c8261c"/><g stroke="#e3d6bd" stroke-width="4" stroke-linecap="round"><path d="M24 44h50"/><path d="M24 54h50"/><path d="M24 64h36"/><path d="M24 74h44"/></g><circle cx="86" cy="62" r="16" fill="#e8f3fd" stroke="#1c6fb8" stroke-width="5"/><path d="M97 74l12 12" stroke="#1c6fb8" stroke-width="6" stroke-linecap="round"/>${SPARK(104,18,8)}</svg>`,
+ rules:`<svg viewBox="0 0 150 110"><circle cx="75" cy="58" r="48" style="fill:light-dark(#fff1bd,#3a3010)"/><rect x="42" y="28" width="66" height="66" rx="8" fill="#fff" stroke="#e9dcc6" stroke-width="2"/><g stroke-linecap="round" stroke-width="5" fill="none"><path d="M52 46l6 6 10-12" stroke="#2a7d32"/><path d="M52 66l6 6 10-12" stroke="#2a7d32"/><path d="M53 84l12 0" stroke="#e0412f"/></g><g stroke="#e3d6bd" stroke-width="4" stroke-linecap="round"><path d="M76 48h22"/><path d="M76 68h22"/><path d="M76 84h22"/></g></svg>`};
+const CATS={burger:'Burgers & sandwiches',coney:'Coney & franks',chicken:'Chicken bites',fries:'Fries & potato',rice:'Rice',rootbeer:'Root beer',drink:'Other drinks',dessert:'Dessert'};
+const CATOF={M01:'coney',M02:'coney',M03:'burger',M04:'burger',M05:'burger',M06:'burger',M07:'coney',M08:'coney',M09:'chicken',S01:'fries',S02:'fries',S03:'rice',S04:'fries',S05:'fries',S06:'fries',D01:'rootbeer',D02:'rootbeer',D03:'drink',D04:'dessert',D05:'rootbeer',D06:'drink',D07:'drink'};
+const catOf=m=>m.cat||CATOF[m.id]||(m.slot==='main'?'burger':m.slot==='side'?'fries':'drink');
+const icon=m=>ICON[catOf(m)]||'';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=x=>(x<0?'−':'')+'RM'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>Math.round(x*100)+'%';
+// ---------- menu edits (new items, supplier costs, items off the menu), saved in this browser ----------
+const MENU_ORIG=MENU.map(m=>({...m}));let MENU_ALL=[],MEDIT={};
+try{MEDIT=JSON.parse(localStorage.getItem('rootyMenu')||'{}')}catch{}
+MEDIT.edits=MEDIT.edits||{};MEDIT.added=MEDIT.added||[];
+function applyMenu(){MENU_ALL=[...MENU_ORIG.map(m=>({...m,...(MEDIT.edits[m.id]||{})})),...MEDIT.added.map(m=>({...m,...(MEDIT.edits[m.id]||{})}))];MENU=MENU_ALL.filter(m=>!m.off)}
+function saveMenu(){try{localStorage.setItem('rootyMenu',JSON.stringify(MEDIT))}catch{}applyMenu()}
+applyMenu();
+const byId=id=>MENU_ALL.find(m=>m.id===id);
+
+
+function engine(r,ctx={}){
+  const slots=r.fmt===3?['main','side','drink']:['main','drink'];
+  const peak=r.day==='lunch'||r.busy;
+  const cost=m=>m.cost!=null?m.cost:m.price*r.ratio*(m.slot==='main'?1:r.lite);
+  const hidden=[],allowed={};
+  slots.forEach(s=>{allowed[s]=MENU.filter(m=>m.slot===s).filter(m=>{if(ctx.hide&&ctx.hide.includes(m.id)){hidden.push({m,why:ctx.hideWhy&&ctx.hideWhy[m.id]||'not offered here'});return false}if(peak&&m.prep==='slow'){hidden.push({m,why:r.busy?'too slow while the kitchen is busy':'too slow for the lunch rush'});return false}return true})});
+  const maxCost={};slots.forEach(s=>maxCost[s]=Math.max(...allowed[s].map(cost),0.01));
+  const others=s=>slots.filter(x=>x!==s).flatMap(x=>allowed[x]);
+  const info={};
+  slots.forEach(s=>allowed[s].forEach(m=>{
+    const ps=others(m.slot).map(o=>({o,p:pairScore(m.id,o.id)})).sort((a,b)=>b.p-a.p);
+    const aff=ps.length?(ps[0].p+(ps[1]?ps[1].p:0))/2:0,fit=(FIT[r.day]||{})[m.id]??.5,low=1-cost(m)/maxCost[m.slot];
+    let sc=.5*aff+.2*fit+.3*low;if(ctx.boost&&ctx.boost.includes(m.id))sc+=.25;if(ctx.need&&ctx.need.includes(m.id))sc+=.2;if(ctx.lead===m.id)sc+=.3;
+    info[m.id]={sc,aff,fit,low}}));
+  const combos=[];const rec=(i,p)=>{if(i===slots.length){combos.push(p);return}allowed[slots[i]].forEach(m=>rec(i+1,[...p,m]))};rec(0,[]);
+  const res=combos.map(c=>{const fc=c.reduce((a,m)=>a+cost(m),0),pk=c.reduce((a,m)=>a+m.pack,0),contrib=r.price-fc-pk;let pr=0,n=0;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){pr+=pairScore(c[i].id,c[j].id);n++}
+    return {c,fc,pk,contrib,score:c.reduce((a,m)=>a+info[m.id].sc,0)/c.length+.3*(n?pr/n:0),pass:contrib>=r.floor}});
+  res.sort((a,b)=>(b.pass-a.pass)||(b.score-a.score));
+  const passing=res.filter(x=>x.pass),nShow=(peak?2:3)+(ctx.extra?1:0),options={};
+  slots.forEach(s=>{const ok=allowed[s].filter(m=>passing.some(x=>x.c.includes(m)));
+    allowed[s].filter(m=>!ok.includes(m)).forEach(m=>hidden.push({m,why:'no meal with it keeps the minimum profit'}));
+    options[s]=ok.sort((a,b)=>info[b.id].sc-info[a.id].sc).slice(0,nShow)});
+  const addSides=MENU.filter(m=>m.slot==='side'&&!(peak&&m.prep==='slow')&&!(ctx.hide&&ctx.hide.includes(m.id))).map(m=>({m,p:r.addp-cost(m)-m.pack})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);
+  const addc=addSides.length?addSides.slice(0,2).reduce((a,x)=>a+x.p,0)/Math.min(2,addSides.length):0;
+  const top=passing.slice(0,5),ce=top.length?top.reduce((a,x)=>a+x.contrib,0)/top.length:0;
+  return {slots,peak,cost,info,res,passing,options,hidden,addSides,addc,ce};
+}
+
+
+
+// ---------- state ----------
+const S={fmt:2,time:'lunch',busy:false,outlet:1,member:false};
+const rules=()=>({price:+$('price').value||0,floor:+$('floor').value||0,day:S.time,busy:S.busy,lite:+$('lite').value/100,ratio:+$('ratio').value/100,addp:+$('addp').value||0,fmt:S.fmt});
+
+// ---------- outlets (simulated pilot, not A&W results) and outlet profiles (team estimates) ----------
+const CREG=10,ADDR=.10;
+const OUT=[
+ {id:1,name:'Pilot 1 · Mall',type:'mall',meals:18,td:.22,wait:.3,x:30,y:36},
+ {id:2,name:'Pilot 2 · Mall',type:'mall',meals:14,td:.31,wait:.4,x:63,y:27},
+ {id:3,name:'Pilot 3 · Drive-thru',type:'drive',meals:9,td:.41,wait:.2,x:80,y:66},
+ {id:4,name:'Pilot 4 · Office area',type:'office',meals:21,td:.18,wait:1.2,x:48,y:55},
+ {id:5,name:'Pilot 5 · Mall',type:'mall',meals:15,td:.26,wait:.5,x:20,y:76}];
+const TYPE={
+ mall:{label:'Mall',boost:['D02','S02','M08'],sides:['S02'],hide:[],note:'Mall: shoppers have time, so A&W signatures move up (RB Float, Chicken Coney) and Curly Fries is the side offered first.'},
+ drive:{label:'Drive-thru',boost:['M01','M09','D03'],sides:['S06','S01'],hide:['D05'],why:{D05:'mug drinks are dine-in only'},note:'Drive-thru: easy to eat in the car moves up (Coney in Cup, Nuggets, Kentang Popcorn); RB in a mug is dine-in only, so it is not offered.'},
+ office:{label:'Office area',boost:['M07','D07','M03'],sides:['S03'],hide:[],note:'Office area: quick items and coffee move up (Chicken Frank, Black Coffee, Beef Burger) and Nasi Aroma is the side offered first.'}};
+const NEED={
+ quick:{label:'Quick',sub:'Ready fast',mains:['M07','M01','M03','M09'],boost:['D05','D03','D07']},
+ filling:{label:'Filling',sub:'Big appetite',mains:['M04','M03','M09','M05','M02','M08'],boost:['D01','D03']},
+ fresh:{label:'Try new',sub:'A&W classics',mains:['M08','M01','M02'],boost:['D02','D04']}};
+const SLOW_IDS=()=>MENU.filter(m=>m.prep==='slow').map(m=>m.id);
+const oById=id=>OUT.find(o=>o.id===+id);
+const shortName=o=>o.name.split(' · ')[0];
+
+// AI missions per outlet; approved ones change that outlet's kiosk
+let MIS={},APPROVED={},HQSUM='';
+try{const d=JSON.parse(localStorage.getItem('rooty5')||'{}');MIS=d.MIS||{};APPROVED=d.APPROVED||{};HQSUM=d.HQSUM||''}catch{}
+const save=()=>{try{localStorage.setItem('rooty5',JSON.stringify({MIS,APPROVED,HQSUM}))}catch{}};
+
+function outletCtx(o,need){
+  const t=TYPE[o.type],n=NEED[need],ap=APPROVED[o.id];
+  return {boost:t.boost,need:n?[...n.mains,...n.boost]:[],hide:[...t.hide,...(need==='quick'?SLOW_IDS():[])],hideWhy:t.why,lead:ap?ap.lead_main:null};
+}
+// 2-3 meals with different mains: the mood's mains first (an approved lead main ranks higher inside them), then the best of the rest
+function picks(E,need,lead,nn){const n=nn||(E.peak?2:3),mains=need&&NEED[need]?NEED[need].mains:null,seen=new Set(),out=[];
+  const take=f=>{for(const x of E.passing){const k=x.c[0].id;if(out.length===n)return;if(seen.has(k)||!f(k))continue;seen.add(k);out.push(x)}};
+  if(mains)take(k=>mains.includes(k));take(()=>true);return out}
+function sidesFor(E,o){const pref=TYPE[o.type].sides||[],a=E.addSides.slice().sort((x,y)=>(pref.includes(y.m.id)-pref.includes(x.m.id))||(y.p-x.p)),ap=APPROVED[o.id];if(ap&&ap.upsell_side){const i=a.findIndex(x=>x.m.id===ap.upsell_side);if(i>0)a.unshift(a.splice(i,1)[0])}return a.slice(0,2)}
+
+// ---------- pilot maths (same as the proposal) ----------
+const HL={ok:{label:'Healthy',i:'✓'},watch:{label:'Watch',i:'!'},fix:{label:'Fix',i:'✕'}};
+function pilot(){
+  const E=engine({...rules(),day:'lunch',busy:false,fmt:2});
+  const unit=E.ce+ADDR*E.addc,be=unit/CREG;
+  const rows=OUT.map(o=>{const profit=o.meals*unit-o.meals*o.td*CREG;
+    const h=profit<0||o.wait>1?'fix':(profit<10||o.td>be*.9||o.meals<8)?'watch':'ok';return {...o,profit,h}});
+  const ranked=rows.slice().sort((a,b)=>b.profit-a.profit);ranked.forEach((o,i)=>o.rank=i+1);
+  const avg=rows.reduce((a,o)=>a+o.profit,0)/rows.length,meals=rows.reduce((a,o)=>a+o.meals,0)/rows.length,td=rows.reduce((a,o)=>a+o.td*o.meals,0)/rows.reduce((a,o)=>a+o.meals,0);
+  const goCount=rows.filter(o=>o.profit>=10&&o.meals>=8&&o.td<be).length;
+  const decision=goCount>=4&&avg>=10?'Go':avg<0?'Stop':'Adjust';
+  return {E,unit,be,rows,ranked,avg,meals,td,goCount,decision};
+}
+const pill=h=>`<span class="pill ${h}"><i aria-hidden="true">${HL[h].i}</i>${HL[h].label}</span>`;
+
+// ---------- illustrations ----------
+const TYI={
+ mall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h16v10H4z"/><path d="M3 10l2.5-5h13L21 10"/><path d="M10 20v-5h4v5"/></svg>',
+ drive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16v-3.5L6.5 7h11l2.5 5.5V16z"/><circle cx="8" cy="16.5" r="1.8" fill="currentColor"/><circle cx="16" cy="16.5" r="1.8" fill="currentColor"/><path d="M6 12h12"/></svg>',
+ office:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9.5 7h1M13.5 7h1M9.5 11h1M13.5 11h1M9.5 15h1M13.5 15h1"/></svg>'};
+const NEEDART={
+ quick:`<svg viewBox="0 0 120 90"><circle cx="58" cy="48" r="38" style="fill:${TINT.coney}"/><g transform="translate(16 20) scale(1.15)">${ICON_IN.coney}</g><circle cx="96" cy="22" r="13" fill="#fff" stroke="#e85d12" stroke-width="4"/><path d="M96 14v8l5 4" stroke="#e85d12" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="92" y="4" width="8" height="5" rx="2" fill="#e85d12"/></svg>`,
+ filling:`<svg viewBox="0 0 120 90"><circle cx="60" cy="48" r="38" style="fill:${TINT.burger}"/><g transform="translate(4 24) scale(1)">${ICON_IN.burger}</g><g transform="translate(58 14) scale(.95)">${ICON_IN.fries}</g></svg>`,
+ fresh:`<svg viewBox="0 0 120 90"><circle cx="60" cy="48" r="38" style="fill:${TINT.rootbeer}"/><g transform="translate(26 10) scale(1.15)">${ICON_IN.rootbeer}</g>${SPARK(100,20,10)}${SPARK(18,26,6)}${SPARK(96,64,5)}</svg>`};
+const duo=(a,b)=>`<div class="duo" style="background:${TINT[catOf(a)]}">${icon(a)}${icon(b)}</div>`;
+const pinSvg=h=>{const c=h==='fix'?'#c0261b':h==='watch'?'#e08a00':'#2a8a3e';return `<svg viewBox="0 0 38 46"><path d="M19 45C19 45 3 28 3 17a16 16 0 0 1 32 0c0 11-16 28-16 28z" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="19" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Archivo,sans-serif">${HL[h].i}</text></svg>`};
+const MAPBG=`<svg class="bgm" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice"><rect width="320" height="220" style="fill:light-dark(#fff4e4,#2a1b11)"/><path d="M-10 150C40 130 70 170 120 150S200 90 250 110 310 80 340 70" style="stroke:light-dark(#bfdcf2,#24435c)" stroke-width="14" fill="none" stroke-linecap="round"/><g style="stroke:light-dark(#fff,#3d2a1d)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M20 30L300 200"/><path d="M0 95h320"/><path d="M160 0v220"/><path d="M40 220L250 0"/></g><g style="fill:light-dark(#fde0c2,#3a281b)"><rect x="200" y="140" width="40" height="26" rx="5"/><rect x="60" y="40" width="34" height="22" rx="5"/><rect x="236" y="30" width="30" height="20" rx="5"/></g><text x="12" y="210" font-size="11" font-weight="700" style="fill:light-dark(#b07a4a,#9c8268)" font-family="Archivo,sans-serif">Klang Valley (illustration)</text></svg>`;
+
+// ---------- KIOSK (customers: tap only, no explanations) ----------
+let K={step:'home'},CART=[];
+const LUNCH=['meal','side'];
+const money=x=>'RM'+(+x).toFixed(2);
+const P$=()=>+$('price').value,A$=()=>+$('addp').value;
+function kE(){const o=oById(S.outlet);return engine(rules(),{...outletCtx(o,K.need)})}
+const cartTotal=()=>CART.reduce((a,l)=>a+l.price,0);
+function cartBar(){if(!CART.length)return '';const n=CART.length;return `<button class="cartbar" type="button" data-go="pay"><span class="cnt">${n}</span><span>${n===1?'1 item':n+' items'}</span><b>${money(cartTotal())}</b><span class="go">Review &amp; pay ›</span></button>`}
+function drawKiosk(){
+  const o=oById(S.outlet),t=S.time==='lunch'?'11:45 am':'3:30 pm',mark=$('mark').innerHTML;
+  let h=`<div class="khead"><span class="mark">${mark}</span><div><b>A&amp;W</b><small>${esc(shortName(o))} · ${esc(TYPE[o.type].label)}</small></div>${S.member?'<span class="mem">✓ App member</span>':''}<div class="clock">${t}<small>Mon–Fri</small></div></div>`;
+  if(LUNCH.includes(K.step))h+=`<div class="steps" aria-hidden="true"><i class="on"></i><i class="${K.step==='side'?'on':''}"></i><i></i></div>`;
+  h+='<div class="kbody">';
+  if(K.step==='home'){
+    h+=`<section class="hero"><div class="hero-t"><span class="eyebrow">Weekday lunch · 11am–5pm</span><h2>Rooty Meal Builder</h2><p>Main + drink, <b>${money(P$())}</b>. Add a side for ${money(A$())}.</p></div>
+      <p class="hq">What are you in the mood for?</p><div class="moods">${Object.entries(NEED).map(([k,n])=>`<button class="mood" type="button" data-need="${k}" style="background:${k==='quick'?TINT.coney:k==='filling'?TINT.burger:TINT.rootbeer}">${NEEDART[k]}<b>${esc(n.label)}</b><small>${esc(n.sub)}</small></button>`).join('')}</div></section>
+      <div class="divider"><span>Or browse the full menu</span></div>
+      <div class="cats">${Object.entries(CATS).map(([k,label])=>`<button class="cat" type="button" data-cat="${k}"><span class="ic" style="background:${TINT[k]}">${ICON[k]}</span><b>${esc(label)}</b></button>`).join('')}</div>${cartBar()}`;
+  }else if(K.step==='cat'){
+    const items=MENU.filter(m=>catOf(m)===K.cat);
+    h+=`<div class="ktop"><button class="kback" type="button" data-home aria-label="Back">‹</button><h2>${esc(CATS[K.cat])}</h2></div><div class="items">${items.map(m=>`<div class="item"><span class="ic" style="background:${TINT[K.cat]}">${icon(m)}</span><span class="nm"><b>${esc(m.name)}</b><small>${money(m.price)}</small></span><button class="add" type="button" data-add="${m.id}" aria-label="Add ${esc(m.name)}">+ Add</button></div>`).join('')}</div>${K.flash?`<p class="flash">✓ ${esc(K.flash)} added</p>`:''}${cartBar()}`;
+  }else if(K.step==='meal'){
+    const E=kE(),n=(E.peak?2:3)+(S.member?1:0),P=picks(E,K.need,(APPROVED[S.outlet]||{}).lead_main,n);K.P=P;K.E=E;
+    h+=`<div class="ktop"><button class="kback" type="button" data-home aria-label="Back">‹</button><h2>Pick your lunch</h2></div><div class="meals">${P.length?P.map((x,i)=>{const m=x.c[0],d=x.c[x.c.length-1],sd=x.c.length===3?x.c[1]:null;
+      const tag=i===0?'<em class="tag">Picked for you</em>':(S.member&&i===P.length-1?'<em class="tag">Member pick</em>':'');
+      return `<button class="meal" type="button" data-pick="${i}">${tag}${duo(m,d)}<span><b>${esc(m.name)}</b><small>+ ${esc(sd?sd.name+' + ':'')}${esc(d.name)}</small><span class="price">${money(P$())}</span></span></button>`}).join(''):'<p class="mut">No lunch set meets the profit rule right now. Try the full menu.</p>'}</div><button class="menulink" type="button" data-home>Want something else? Browse the full menu ›</button>${cartBar()}`;
+  }else if(K.step==='side'){
+    const ap=APPROVED[S.outlet];
+    h+=`<div class="ktop"><button class="kback" type="button" data-back-meal aria-label="Back">‹</button><h2>Add a side for ${money(A$())}?</h2></div><div class="sides">${K.sides.map((x,i)=>`<button class="side" type="button" data-side="${x.m.id}">${i===0&&ap&&ap.upsell_side===x.m.id?'<em class="tag">Today\'s pick</em>':''}<span class="ic" style="background:${TINT[catOf(x.m)]}">${icon(x.m)}</span><b>${esc(x.m.name)}</b><span class="price">+${money(A$())}</span></button>`).join('')}</div><button class="nothx" type="button" data-side="">No thanks</button><div class="sofar"><span class="ics">${K.meal.c.map(icon).join('')}</span><span><small>Your lunch set</small><b>${esc(K.meal.c.map(z=>z.name).join(' + '))}</b></span><b>${money(P$())}</b></div>`;
+  }else if(K.step==='pay'){
+    h+=`<div class="ktop"><button class="kback" type="button" data-home aria-label="Back">‹</button><h2>Your order</h2></div>${CART.length?`<div class="tray">${CART.map((l,i)=>`<div class="line"><span class="ics">${l.items.map(icon).join('')}</span><span class="nm"><b>${esc(l.label)}</b>${l.sub?`<small>${esc(l.sub)}</small>`:''}</span><span class="pr">${money(l.price)}</span><button class="rm" type="button" data-rm="${i}" aria-label="Remove ${esc(l.label)}">×</button></div>`).join('')}<div class="tot"><span>Total</span><span>${money(cartTotal())}</span></div></div>
+      <div class="payrow"><button class="nothx" type="button" data-home>+ Add more</button><button class="pay" type="button" data-pay>Pay ${money(cartTotal())}</button></div>${S.member?'<p class="kfoot">Points go to your A&amp;W app after you pay</p>':'<p class="kfoot">Card, e-wallet or A&amp;W app</p>'}`:'<p class="mut">Your order is empty.</p><button class="nothx" type="button" data-home>Back to menu</button>'}`;
+  }else{
+    h+=`<div class="done">${HERO}<b>Thank you!</b><p>Order <strong>A${K.no}</strong> · we'll call your number</p><button class="btn" type="button" data-new>New order</button></div>`;
+  }
+  h+='</div>';
+  const k=$('kiosk');k.innerHTML=h;
+  const on=(sel,f)=>k.querySelectorAll(sel).forEach(b=>b.onclick=()=>f(b));
+  on('[data-need]',b=>{K={step:'meal',need:b.dataset.need};drawKiosk()});
+  on('[data-cat]',b=>{K={step:'cat',cat:b.dataset.cat};drawKiosk()});
+  on('[data-add]',b=>{const m=byId(b.dataset.add);CART.push({label:m.name,price:m.price,items:[m]});K.flash=m.name;drawKiosk()});
+  on('[data-home]',()=>{K={step:'home'};drawKiosk()});
+  on('[data-go]',()=>{K={step:'pay'};drawKiosk()});
+  on('[data-back-meal]',()=>{K.step='meal';drawKiosk()});
+  on('[data-pick]',b=>{K.meal=K.P[+b.dataset.pick];K.sides=S.fmt===3?[]:sidesFor(K.E,oById(S.outlet));
+    if(K.sides.length){K.step='side'}else{addSet(null);K={step:'pay'}}drawKiosk()});
+  on('[data-side]',b=>{addSet(b.dataset.side||null);K={step:'pay'};drawKiosk()});
+  on('[data-rm]',b=>{CART.splice(+b.dataset.rm,1);drawKiosk()});
+  on('[data-pay]',()=>{K={step:'done',no:10+Math.floor(Math.random()*80)};CART=[];drawKiosk()});
+  on('[data-new]',()=>{K={step:'home'};CART=[];drawKiosk()});
+}
+function addSet(sideId){const c=K.meal.c;CART.push({label:'Lunch set: '+c[0].name,sub:'+ '+c.slice(1).map(z=>z.name).join(' + '),price:P$(),items:c});
+  if(sideId){const s=byId(sideId);CART.push({label:'Side: '+s.name,price:A$(),items:[s]})}}
+
+// ---------- MANAGER: HQ ----------
+function drawHQ(){
+  const P=pilot();
+  $('call').innerHTML=`Week 4 call if today holds: ${pill(P.decision==='Go'?'ok':P.decision==='Stop'?'fix':'watch').replace(/Healthy|Watch|Fix/,P.decision)} <span class="small mut">${P.goCount} of 5 outlets pass (needs 4)</span>`;
+  // HQ AI line
+  const any=Object.keys(MIS).length;
+  $('hqai').innerHTML=`<span class="aib">AI</span><p>${HQSUM?esc(HQSUM):any?'Missions are ready. Tap an outlet to approve its mission.':'The AI can read each outlet\'s numbers and write one mission per outlet for this week.'}</p><button class="btn ai" type="button" id="misBtn">${any?'✦ Rewrite missions':'✦ Write this week\'s missions'}</button>`;
+  $('misBtn').onclick=()=>writeMissions();
+  // map
+  $('map').innerHTML=MAPBG+P.rows.map(o=>`<button class="pin" type="button" style="left:${o.x}%;top:${o.y}%" data-o="${o.id}" aria-label="${esc(o.name)}: ${HL[o.h].label}">${pinSvg(o.h)}<span>${esc(shortName(o).replace('Pilot ','P'))}</span></button>`).join('');
+  // leaderboard
+  const lo=-10,hi=Math.max(40,...P.rows.map(o=>o.profit))+4,x=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+  $('board').innerHTML=P.ranked.map(o=>{const z=x(0),v=x(o.profit);return `<button class="brow" type="button" data-o="${o.id}" title="${esc(o.name)}: ${rm(o.profit)} a day vs control"><span class="rank">${o.rank}</span><span class="nm"><b>${esc(shortName(o))}</b><small>${esc(TYPE[o.type].label)} · ${HL[o.h].i} ${HL[o.h].label}</small></span><span class="btrack"><i style="left:${Math.min(z,v)}%;width:${Math.max(Math.abs(v-z),.6)}%;border-radius:${o.profit<0?'4px 0 0 4px':'0 4px 4px 0'}"></i><span class="zero" style="left:${z}%"></span><span class="gol" style="left:${x(10)}%"></span></span><span class="v">${rm(o.profit)}</span></button>`}).join('');
+  // cards
+  $('cards').innerHTML=P.rows.map(o=>{const m=MIS[o.id],ap=APPROVED[o.id];
+    const tdw=Math.min(o.td/.6,1)*100,wtw=Math.min(o.wait/1.5,1)*100;
+    const tdc=o.td>P.be?'var(--bad)':o.td>P.be*.9?'var(--warn)':'var(--ok)',wc=o.wait>1?'var(--bad)':'var(--ok)';
+    return `<button class="ocard h-${o.h}" type="button" data-o="${o.id}"><div class="ot"><span class="ty">${TYI[o.type]}</span><div><b>${esc(shortName(o))}</b><small>${esc(TYPE[o.type].label)}</small></div>${pill(o.h)}</div>
+    <div class="big"><b>${rm(o.profit)}</b><small>extra profit a day</small></div>
+    <div class="meter"><span>Trade-down</span><div class="mtrack" title="Break-even ${pct(P.be)}"><i style="width:${tdw}%;background:${tdc}"></i><s style="left:${P.be/.6*100}%"></s></div><em>${pct(o.td)}</em></div>
+    <div class="meter"><span>Lunch wait</span><div class="mtrack" title="Limit: 1 min slower than control"><i style="width:${wtw}%;background:${wc}"></i><s style="left:${1/1.5*100}%"></s></div><em>+${o.wait.toFixed(1)}m</em></div>
+    <div class="omis">${m?`<span>${ap?'<span class="lockb">✓ Approved</span>':'<span class="aib">AI mission</span>'}</span><p>${esc(m.mission)}</p>`:'<span class="ph">✦ No mission yet</span>'}</div></button>`}).join('');
+  document.querySelectorAll('#map [data-o],#board [data-o],#cards [data-o]').forEach(b=>b.onclick=()=>{location.hash='outlet-'+b.dataset.o});
+}
+
+// ---------- MANAGER: ONE OUTLET ----------
+const METRIC={trade_down:{label:'Trade-down',f:v=>pct(v)},meals:{label:'Meals a day',f:v=>Math.round(v)},wait:{label:'Lunch wait vs control',f:v=>'+'+(+v).toFixed(1)+' min'},profit:{label:'Extra profit a day',f:v=>rm(v)}};
+function colChart(title,sub,rows,key,val,line,lineLabel,fmt,lo,hi,id){
+  const W=260,H=176,L=8,R=8,T=40,B=24,cw=(W-L-R)/rows.length,y=v=>T+(H-T-B)*(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo));
+  const y0=y(Math.max(lo,0));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}: ${rows.map(r=>shortName(r)+' '+fmt(r[key])).join(', ')}">`;
+  rows.forEach((r,i)=>{const v=r[key],x=L+i*cw+cw*.2,w=cw*.6,yy=y(v),top=Math.min(yy,y0),hgt=Math.max(Math.abs(y0-yy),2),hi_=r.id===id;
+    s+=`<g><title>${esc(r.name)}: ${fmt(v)}</title><rect x="${x}" y="${top}" width="${w}" height="${hgt}" rx="4" style="fill:${hi_?'var(--bar-hi)':'var(--bar)'}"/>`;
+    if(hi_)s+=`<text x="${x+w/2}" y="${v>=0?top-6:top+hgt+14}" text-anchor="middle" font-size="13" font-weight="800" style="fill:var(--ink)">${fmt(v)}</text>`;
+    s+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="${hi_?800:600}" style="fill:${hi_?'var(--ink)':'var(--mut)'}">P${r.id}</text></g>`});
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" style="stroke:var(--mut)" stroke-width="1"/>`;
+  const yl=y(line);s+=`<line x1="${L}" x2="${W-R}" y1="${yl}" y2="${yl}" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${L}" x2="${L+18}" y1="10" y2="10" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${L+24}" y="14" font-size="12" font-weight="700" style="fill:var(--ink)">${esc(lineLabel)}</text></svg>`;
+  return `<div class="card chart"><h3>${esc(title)}</h3><p>${esc(sub)}</p>${s}</div>`;
+}
+function drawOutlet(id){
+  const P=pilot(),o=P.rows.find(r=>r.id===+id);if(!o){location.hash='manager';return}
+  S.outlet=o.id;
+  $('odh').innerHTML=`<span class="ty">${TYI[o.type]}</span><div><h2>${esc(o.name)}</h2><span class="rk">Rank ${o.rank} of 5 · day 12 of 28</span></div>${pill(o.h)}<div class="tools"><button class="btn ai" type="button" data-open="dAi">✦ Ask AI</button><button class="btn" type="button" data-open="dRules"><svg class="lk" viewBox="0 0 12 12"><rect x="1.5" y="5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Rules</button></div>`;
+  bindOpen($('odh'));
+  const m=MIS[o.id],ap=APPROVED[o.id];
+  $('odSum').innerHTML=m?m.summary.split(/(?<=\.)\s+/).map(l=>`<p>${esc(l)}</p>`).join(''):`<p class="mut">No AI summary yet.</p><div><button class="btn ai" type="button" id="sumBtn">✦ Write missions</button></div>`;
+  if($('sumBtn'))$('sumBtn').onclick=()=>writeMissions();
+  if(m){const mt=METRIC[m.metric],now=m.metric==='trade_down'?o.td:m.metric==='meals'?o.meals:m.metric==='wait'?o.wait:o.profit;
+    $('odMis').innerHTML=`<h3>✦ This week's mission</h3><p class="mtext">${esc(m.mission)}</p><div class="goal"><span class="mut">${esc(mt.label)}</span><span>Now <b>${mt.f(now)}</b></span><span aria-hidden="true">→</span><span>Goal <b>${mt.f(m.target)}</b></span></div>
+      <p class="small" style="margin-bottom:12px"><b>Kiosk change:</b> show ${esc(byId(m.lead_main).name)} first, offer ${esc(byId(m.upsell_side).name)} as the side. <span class="mut">${esc(m.kiosk_tip||'')}</span></p>
+      <div class="acts">${ap?`<span class="lockb">✓ Approved by HQ</span><button class="btn" type="button" id="undo">Undo</button>`:`<button class="btn go" type="button" id="approve">✓ Approve</button><button class="btn ai" type="button" id="another">✦ Another idea</button>`}</div>`;
+    if($('approve'))$('approve').onclick=()=>{APPROVED[o.id]={...m};save();drawOutlet(o.id)};
+    if($('undo'))$('undo').onclick=()=>{delete APPROVED[o.id];save();drawOutlet(o.id)};
+    if($('another'))$('another').onclick=()=>writeMissions(o.id);
+  }else $('odMis').innerHTML=`<h3>✦ This week's mission</h3><p class="mut" style="margin-top:8px">The AI writes one mission per outlet from its numbers. You approve it, and the kiosk changes.</p>`;
+  // charts: this outlet highlighted, other pilots for comparison
+  const R=P.rows;
+  $('charts').innerHTML=[
+    colChart('Extra profit a day','vs control outlets',R,'profit',0,10,'Go RM10',v=>rm(v).replace('.00',''),Math.min(-10,...R.map(r=>r.profit)),Math.max(40,...R.map(r=>r.profit))+6,o.id),
+    colChart('Meals a day','RM9.90 lunches sold',R,'meals',0,8,'Min 8',v=>Math.round(v),0,Math.max(...R.map(r=>r.meals))+5,o.id),
+    colChart('Trade-down','buyers who would have paid more',R,'td',0,P.be,'Break-even '+pct(P.be),v=>pct(v),0,.6,o.id),
+    colChart('Lunch wait','minutes slower than control',R,'wait',0,1,'Limit +1 min',v=>'+'+v.toFixed(1),0,1.6,o.id)].join('');
+  // what customers see here (lunch rush)
+  const keep={...S};S.time='lunch';S.busy=false;
+  const cells=Object.entries(NEED).map(([k,n])=>{const E=engine(rules(),outletCtx(o,k)),p=picks(E,k,ap&&ap.lead_main)[0];if(!p)return `<div class="pv"><span class="k">${esc(n.label)}</span><span class="mut small">No meal passes</span></div>`;
+    const changed=ap&&p.c[0].id===ap.lead_main;return `<div class="pv"><span class="k">${esc(n.label.toUpperCase())}${changed?' <span class="aib">mission</span>':''}</span>${duo(p.c[0],p.c[p.c.length-1])}<b>${esc(p.c.map(z=>z.name).join(' + '))}</b><span class="small mut">earns ${rm(p.contrib)}</span></div>`});
+  const E0=engine(rules(),outletCtx(o,null)),sd=sidesFor(E0,o)[0];
+  cells.push(`<div class="pv"><span class="k">SIDE OFFERED FIRST${ap&&sd&&ap.upsell_side===sd.m.id?' <span class="aib">mission</span>':''}</span>${sd?`<div class="duo" style="background:${TINT[catOf(sd.m)]}">${icon(sd.m)}</div><b>${esc(sd.m.name)} +RM${(+$('addp').value).toFixed(2)}</b><span class="small mut">adds ${rm(sd.p)}</span>`:'<span class="mut small">None</span>'}</div>`);
+  Object.assign(S,keep);
+  $('prev').innerHTML=cells.join('');
+  // ask AI about this outlet
+  const qs=[`Why is ${shortName(o)} marked ${HL[o.h].label}?`,`What should ${shortName(o)} push on the kiosk?`,`What if ${shortName(o)} stops offering the side?`];
+  $('odChips').innerHTML=qs.map((q,i)=>`<button type="button" data-i="${i}">${esc(q)}</button>`).join('');
+  $('odChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{openD('dAi');ask(qs[+b.dataset.i])});
+}
+
+// ---------- MANAGER: ADVANCED (one question, one answer, one action; details on demand) ----------
+const PRESET={low:{E:8,t:.40,a:.10,label:'Low'},base:{E:15,t:.25,a:.10,label:'Base'},high:{E:25,t:.15,a:.10,label:'High'}};
+let PR={k:'base',...PRESET.base},ADV='1',COSTV='rep',MSLOT='main';const OPEN={};
+const R_COMBO=10,RUN_MONTH=1380+1000,ONEOFF=38600+24800;
+function model(E,t,a){const B=engine({...rules(),day:'lunch',busy:false,fmt:2}),C=B.ce,A=B.addc,per=E*(C+a*A)-E*t*R_COMBO,be=(C+a*A)/R_COMBO,net=per*80*30.4-RUN_MONTH;
+  return {C,A,per,be,pilot:per*5*28,year:per*80*365,net,pay:net>0?ONEOFF/net:null}}
+const hOf=v=>v>=10?'ok':v>=0?'watch':'fix';
+const sgn=x=>(x>=0?'+':'')+rm(x);
+const big=x=>Math.abs(x)>=1e6?(x<0?'−':'')+'RM'+(Math.abs(x)/1e6).toFixed(2)+' million':Math.abs(x)>=1e4?(x<0?'−':'')+'RM'+Math.round(Math.abs(x)/1000).toLocaleString('en-US')+'k':rm(x);
+function hbars(rows,lo,hi,line,lineLabel,fmt){const x=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+  return `<div class="hb">${rows.map(r=>{const z=x(0),v=x(r.v);return `<div class="hbr${r.hi?' on':''}"><span>${esc(r.k)}</span><span class="btrack"><i style="left:${Math.min(z,v)}%;width:${Math.max(Math.abs(v-z),.6)}%;background:${r.hi?'var(--bar-hi)':'var(--bar)'};border-radius:${r.v<0?'4px 0 0 4px':'0 4px 4px 0'}"></i><span class="zero" style="left:${z}%"></span>${line!=null?`<span class="gol" style="left:${x(line)}%"></span>`:''}</span><b>${fmt(r.v)}</b></div>`}).join('')}</div>${lineLabel?`<div class="legend"><span><i class="dash"></i>${esc(lineLabel)}</span></div>`:''}`}
+const more=(id,title,hint,body)=>`<details class="more" data-id="${id}"${OPEN[id]?' open':''}><summary><span>${title}</span><em>${hint}</em></summary><div class="mbody">${body}</div></details>`;
+const askH=(q,tag)=>`<div class="ask"><h2>${q}</h2>${tag?`<p>${tag}</p>`:''}</div>`;
+const guide=(look,tr)=>`<div class="guide"><div><b>👀 Look at</b><span>${look}</span></div><div><b>✋ Try</b><span>${tr}</span></div></div>`;
+const STEPS={1:'Menu & costs',2:'Rules',3:'Which meals pass',4:'Making money?',5:'Pilot working?'};
+const stepnav=n=>`<div class="stepnav">${n>1?`<button class="btn" type="button" data-step="${n-1}">‹ Back: ${esc(STEPS[n-1])}</button>`:'<span></span>'}${n<5?`<button class="btn next" type="button" data-step="${n+1}">Next: ${esc(STEPS[n+1])} ›</button>`:'<span class="done">✓ That is the whole check</span>'}</div>`;
+const passNow=()=>{const B=engine({...rules(),day:'lunch',busy:false,fmt:2});return `${B.passing.length} of ${B.res.length}`};
+const todo=(h,txt)=>`<div class="todo ${h}"><b>What to do</b><span>${txt}</span></div>`;
+function drawAdv(){
+  $('advTabs').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-current',b.dataset.v===ADV?'step':'false');b.classList.toggle('past',+b.dataset.v<+ADV)});
+  const box=$('advBody');let h='';
+  if(ADV==='1'){h=stepMenu()}else if(ADV==='2'){h=stepRules()}else if(ADV==='4'){
+    const M=model(PR.E,PR.t,PR.a),s=hOf(M.per),tdz=Math.min(PR.t/.6,1)*100,bez=Math.min(M.be/.6,1)*100;
+    const rowsP=['low','base','high'].map(k=>{const p=PRESET[k];return {k:p.label+' case',v:model(p.E,p.t,p.a).per,hi:PR.k===k}});
+    if(PR.k==='custom')rowsP.push({k:'Your numbers',v:M.per,hi:true});
+    h=askH('Are we making money?','<span class="sim">Projection from the proposal model, using your menu and rules</span>')+guide('The big number: extra profit per outlet per day. Green means above the RM10 Go line.','Pick Low, Base or High. Or open “Try your own numbers” at the bottom.')+
+    `<div class="seg presets" id="presets">${['low','base','high'].map(k=>`<button type="button" data-p="${k}" aria-pressed="${PR.k===k}">${PRESET[k].label} case</button>`).join('')}</div>
+    <div class="answer h-${s}"><span class="pill ${s}"><i aria-hidden="true">${HL[s].i}</i>${s==='ok'?'Above the RM10 Go line':s==='watch'?'Below the Go line':'Losing money'}</span>
+      <b class="num">${sgn(M.per)}</b><p>extra profit <b>per outlet, per day</b>${PR.k==='custom'?' with your numbers':''}</p>
+      <div class="tdm"><div class="tdl"><span>${PR.E} lunch sets a day · trade-down <b>${pct(PR.t)}</b></span><span class="mut">break-even ${pct(M.be)}</span></div><div class="mtrack big"><span class="okz" style="width:${bez}%"></span><i style="width:${tdz}%;background:${PR.t<M.be?'var(--ok)':'var(--bad)'}"></i><s style="left:${bez}%"></s></div></div></div>`+
+    todo(s,s==='ok'?'Run the pilot. The Go rule decides after week 4.':s==='watch'?'Adjust the option rules to cut trade-down, then test 4 more weeks.':'This case loses money, so the Stop rule ends the pilot. The most A&amp;W can lose is about RM38,900.')+
+    more('p1','See the pilot, 1 year and payback','3 numbers',`<div class="tiles3">
+      <div class="tile"><small>Pilot · 5 outlets × 28 days</small><b>${sgn(M.pilot).replace(/\.\d\d$/,'')}</b></div>
+      <div class="tile"><small>All 80 outlets · 1 year</small><b>${(M.year>=0?'+':'')+big(M.year)}</b></div>
+      <div class="tile"><small>Payback of RM63,400 (pilot + roll-out)</small><b>${M.pay?'≈ '+M.pay.toFixed(1)+' months':'No payback'}</b></div></div>`)+
+    more('p2','Compare the 3 cases','1 chart',hbars(rowsP,Math.min(-10,...rowsP.map(r=>r.v)),Math.max(60,...rowsP.map(r=>r.v))+5,10,'Go line RM10',v=>sgn(v).replace('.00','')))+
+    more('p3','Try your own numbers','3 sliders',`<div class="sliders">
+        <label>Lunch sets sold per outlet per day: <output>${PR.E}</output><input type="range" min="4" max="35" step="1" value="${PR.E}" data-s="E"></label>
+        <label>Trade-down (buyers who would have paid for a regular combo): <output>${pct(PR.t)}</output><input type="range" min="0.05" max="0.6" step="0.01" value="${PR.t}" data-s="t"></label>
+        <label>Buyers who add a side: <output>${pct(PR.a)}</output><input type="range" min="0" max="0.4" step="0.01" value="${PR.a}" data-s="a"></label></div>
+      <p class="small mut">Fixed from the meal engine with today's rules: ${rm(M.C)} profit per lunch set (top 5 average), ${rm(M.A)} per side, RM10.00 per regular combo. Formula: sets × (set profit + side share × side profit) − sets × trade-down × RM10.</p>`);
+  }else if(ADV==='5'){
+    const P=pilot(),pass10=P.rows.filter(o=>o.profit>=10).length,tdOver=P.rows.filter(o=>o.td>=P.be),wOver=P.rows.filter(o=>o.wait>1);
+    const dh=P.decision==='Go'?'ok':P.decision==='Adjust'?'watch':'fix';
+    const fixes=[...wOver.map(o=>({o,h:'fix',t:`lunch wait +${o.wait.toFixed(1)} min (limit +1 min)`})),...tdOver.map(o=>({o,h:'fix',t:`trade-down ${pct(o.td)} (break-even ${pct(P.be)})`})),...P.rows.filter(o=>o.profit>=0&&o.profit<10).map(o=>({o,h:'watch',t:`${rm(o.profit)} a day (Go needs RM10)`}))].slice(0,3);
+    const KP=[
+      {k:'Extra profit per outlet per day',own:'A&W finance',now:rm(P.avg)+' avg',sub:`${pass10} of 5 outlets at RM10+`,goal:'RM10+ in 4 of 5 outlets',v:P.avg/30,line:10/30,h:pass10>=4?'ok':P.avg>=0?'watch':'fix'},
+      {k:'Lunch sets per outlet per day',own:'Outlet managers',now:P.meals.toFixed(1),sub:P.rows.every(o=>o.meals>=8)?'all outlets 8+':'some outlets under 8',goal:'8 or more',v:P.meals/25,line:8/25,h:P.rows.every(o=>o.meals>=8)?'ok':'watch'},
+      {k:'Trade-down share',own:'Data team',now:pct(P.td),sub:tdOver.length?`${tdOver.map(shortName).join(', ')} above ${pct(P.be)}`:'all outlets below',goal:`Below ${pct(P.be)}`,v:P.td/.6,line:P.be/.6,h:tdOver.length?'watch':'ok'},
+      {k:'Profit floor held',own:'A&W finance',now:'0%',sub:'of orders under RM3',goal:'0%',v:0,line:null,h:'ok'},
+      {k:'Lunch wait vs control',own:'Operations',now:'+'+Math.max(...P.rows.map(o=>o.wait)).toFixed(1)+' min',sub:wOver.length?`${wOver.map(shortName).join(', ')} over the limit`:'all within the limit',goal:'No more than +1 min',v:Math.max(...P.rows.map(o=>o.wait))/1.5,line:1/1.5,h:wOver.length?'fix':'ok'},
+      {k:'Members buying again in 14 days',own:'Digital team',now:'—',sub:'app data from week 2',goal:'Higher than combo buyers',v:null,h:null},
+      {k:'Weekly A/B tests of option rules',own:'Data team',now:'—',sub:'3 tests planned',goal:'3 run, 1 winner kept',v:null,h:null}];
+    const RK=[
+      {k:'Buyers trade down from regular combos',trig:'Above break-even for 2 weeks',now:tdOver.length?`${tdOver.map(shortName).join(', ')}: ${tdOver.map(o=>pct(o.td)).join(', ')}`:'All below',h:tdOver.length?'watch':'ok',plan:'Raise the floor or remove the most-swapped items'},
+      {k:'Kitchen slows at lunch',trig:'Over 1 min slower than control for 2 weeks',now:wOver.length?`${wOver.map(shortName).join(', ')}: +${wOver.map(o=>o.wait.toFixed(1)).join(', ')} min`:'All within',h:wOver.length?'fix':'ok',plan:'Fewer, faster options; push app pre-order'},
+      {k:'Seen as a discount',trig:'Regular combo sales fall faster than lunch sets grow',now:'Needs POS combo data',h:null,plan:'Kiosk and app only; weekday lunch only'},
+      {k:'Pairing scores are team estimates',trig:'Few customers pick the suggested options',now:'POS baskets replace them in week 1',h:null,plan:'Change options weekly'},
+      {k:'Privacy (PDPA)',trig:'Any complaint about data use',now:'Guest mode by default',h:'ok',plan:'Member data only with consent'}];
+    const pl=x=>x?pill(x):'<span class="pill na">Later</span>';
+    h=askH('Is the pilot working?','<span class="sim">Simulated pilot · day 12 of 28</span>')+guide('Today’s call: Go, Adjust or Stop. Then the outlets in red.','Tap “Open” on an outlet to see its numbers and approve its AI mission.')+
+    `<div class="answer h-${dh}"><small class="mut">If week 3–4 looks like today, the call is</small><b class="num">${P.decision}</b><p>${P.goCount} of 5 outlets pass every Go test. Go needs 4.</p>
+      <div class="minipath">${['Go','Adjust','Stop'].map((d,i)=>`<span class="${['ok','watch','fix'][i]}${d===P.decision?' cur':''}">${d}</span>`).join('<i>›</i>')}</div></div>
+    <div class="todo ${dh}"><b>What to do</b><div class="fixes">${fixes.length?fixes.map(f=>`<a class="fix" href="#outlet-${f.o.id}"><span class="dot d-${f.h}"></span><span><b>${esc(f.o.name)}</b><small>${esc(f.t)}</small></span><em>Open ›</em></a>`).join(''):'<span>Nothing to fix. Keep the pilot running.</span>'}</div></div>`+
+    more('s1','See all 7 KPIs (proposal 5.2)','scorecard',`<div class="kpis">${KP.map(r=>`<div class="kpi"><span class="kn"><b>${esc(r.k)}</b><small>${esc(r.own)}</small></span><span class="kbar">${r.v==null?'<span class="mut small">Not measured yet</span>':`<span class="mtrack"><i style="width:${Math.min(r.v,1)*100}%;background:${r.h==='ok'?'var(--ok)':r.h==='watch'?'var(--warn)':'var(--bad)'}"></i>${r.line!=null?`<s style="left:${r.line*100}%"></s>`:''}</span>`}<small>Target: ${esc(r.goal)}</small></span><span class="kv"><b>${esc(r.now)}</b><small>${esc(r.sub)}</small></span>${pl(r.h)}</div>`).join('')}</div>`)+
+    more('s2','See the risk watch (proposal 5.4)','5 risks',`<div class="risks">${RK.map(r=>`<div class="risk"><span class="kn"><b>${esc(r.k)}</b><small>Trigger: ${esc(r.trig)}</small></span><span class="kv"><b>${esc(r.now)}</b><small>Plan B: ${esc(r.plan)}</small></span>${pl(r.h)}</div>`).join('')}</div>`);
+  }else{
+    ADV='3';const ratio=COSTV==='inv'?.38:rules().ratio;
+    const B0=engine({...rules(),day:'lunch',busy:false,fmt:2});
+    const B2=engine({...rules(),day:'lunch',busy:false,fmt:2,ratio}),B3=engine({...rules(),day:'lunch',busy:false,fmt:3,ratio});
+    const top=B0.passing.slice(0,5),prs=RULES.slice().sort((a,b)=>b[2]-a[2]).slice(0,5),best=B0.passing.slice().sort((a,b)=>b.contrib-a.contrib)[0];
+    h=askH('Which meals pass?','<span class="sim">Your menu and costs from step 1 · rules from step 2</span>')+guide('How many lunch sets keep the minimum profit, and what the AI shows first.','Open “See the top 5” or “What if food cost is 38%?”.')+
+    `<div class="answer h-ok"><small class="mut">At the lunch rush, main + drink</small><b class="num">${B0.passing.length} <span class="of">of ${B0.res.length}</span></b><div class="mtrack big"><i style="width:${B0.passing.length/B0.res.length*100}%;background:var(--ok)"></i></div><p>lunch sets earn at least ${money(+$('floor').value)}. ${top[0]?`The AI's top pick earns ${rm(top[0].contrib)}.`:''}</p></div>`+
+    todo('ok',`Nothing to do: the AI only shows meals that pass. If too few pass, change the costs in step 1 or the rules in step 2.`)+
+    more('m1','See the top 5 lunch meals','1 chart',`<p class="small mut">In the order the AI ranks them. Bar = profit after food and packaging. Dashed line = minimum.</p>${hbars(top.map((x,i)=>({k:x.c.map(z=>z.name).join(' + '),v:x.contrib,hi:i===0})),0,Math.max(5,...top.map(x=>x.contrib))+.5,+$('floor').value,null,v=>rm(v))}`)+
+    more('m2','What if food cost is only 38%?','1 switch',`<div class="seg presets" id="costv"><button type="button" data-c="rep" aria-pressed="${COSTV==='rep'}">${Math.round(rules().ratio*100)}% (reported)</button><button type="button" data-c="inv" aria-pressed="${COSTV==='inv'}">38% (inventory only)</button></div>
+      <div class="tiles3"><div class="tile"><small>Main + drink pass</small><b>${B2.passing.length} <span class="of">of ${B2.res.length}</span></b></div><div class="tile"><small>Main + side + drink pass</small><b>${B3.passing.length} <span class="of">of ${B3.res.length}</span></b></div><div class="tile"><small>Top 5 average profit</small><b>${rm(B2.ce)}</b></div></div>`)+
+    more('m3','See hidden items and what sells together','Listen',`<h3>Hidden at the lunch rush</h3><ul class="rlist small" style="margin:6px 0 14px">${B0.hidden.slice(0,6).map(x=>`<li><b>${esc(x.m.name)}</b>: ${esc(x.why)}</li>`).join('')||'<li>Nothing hidden.</li>'}</ul><h3>What sells together</h3><p class="small mut">Team estimate now. POS baskets replace it in pilot week 1.</p>${hbars(prs.map(p=>({k:p[3],v:p[2]})),0,1,null,null,v=>v.toFixed(2))}`);
+  }
+  h+=stepnav(+ADV);
+  box.innerHTML=h;
+  box.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{location.hash='advanced-'+b.dataset.step;scrollTo(0,0)});
+  box.querySelectorAll('details.more').forEach(d=>d.addEventListener('toggle',()=>{OPEN[d.dataset.id]=d.open}));
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PR={k:b.dataset.p,...PRESET[b.dataset.p]};drawAdv()});
+  box.querySelectorAll('[data-s]').forEach(s=>s.oninput=()=>{PR={...PR,k:'custom',[s.dataset.s]:+s.value};drawAdv();const n=$('advBody').querySelector(`[data-s="${s.dataset.s}"]`);n&&n.focus()});
+  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{COSTV=b.dataset.c;drawAdv()});
+  bindOpen(box);bindSteps(box);
+}
+
+
+function stepMenu(){
+  const B=engine({...rules(),day:'lunch',busy:false,fmt:2});
+  const est=m=>m.price*rules().ratio*(m.slot==='main'?1:rules().lite);
+  const items=MENU_ALL.filter(m=>m.slot===MSLOT),nEd=Object.keys(MEDIT.edits).length+MEDIT.added.length;
+  return askH('Is the menu up to date?','<span class="sim">Prices from the A&amp;W app · food cost estimated until you type a real one</span>')+
+  guide('Each item’s price and food cost. <b>Est.</b> = our estimate. <b>Supplier</b> = a real cost you typed.','New item, new supplier price, or an item gone? Change it here. Every other step updates by itself.')+
+  `<div class="impact"><span>Lunch sets that pass now</span><b>${B.passing.length} <small>of ${B.res.length}</small></b><span class="mut">${nEd?nEd+' change'+(nEd>1?'s':'')+' saved in this browser':'No changes yet'}</span>${nEd?'<button class="linkbtn" type="button" data-reset>Reset to A&amp;W app prices</button>':''}</div>
+  <div class="seg presets" id="mslot">${[['main','Mains'],['side','Sides'],['drink','Drinks']].map(([k,l])=>`<button type="button" data-ms="${k}" aria-pressed="${MSLOT===k}">${l} · ${MENU_ALL.filter(m=>m.slot===k&&!m.off).length}</button>`).join('')}</div>
+  <div class="mtable"><div class="mhead"><span></span><span>Item</span><span>Menu price</span><span>Food cost</span><span>On menu</span></div>${items.map(m=>{const sup=m.cost!=null,isNew=MEDIT.added.some(x=>x.id===m.id);
+    return `<div class="mrow${m.off?' off':''}"><span class="ic" style="background:${TINT[catOf(m)]}">${icon(m)}</span><span class="nm"><b>${esc(m.name)}${isNew?' <em class="new">New</em>':''}</b><small>${m.prep==='slow'?'Slow to make':'Fast'} · ${esc(CATS[catOf(m)]||'')}</small></span>
+    <label class="num"><span>RM</span><input type="number" step="0.10" min="0" value="${m.price.toFixed(2)}" data-f="price" data-id="${m.id}" aria-label="Menu price of ${esc(m.name)}"></label>
+    <label class="num"><span>RM</span><input type="number" step="0.05" min="0" value="${sup?m.cost.toFixed(2):''}" placeholder="${est(m).toFixed(2)}" data-f="cost" data-id="${m.id}" aria-label="Food cost of ${esc(m.name)}"><em class="src ${sup?'sup':''}">${sup?'Supplier':'Est.'}</em></label>
+    <span class="onm"><input type="checkbox" ${m.off?'':'checked'} data-f="on" data-id="${m.id}" aria-label="${esc(m.name)} on the menu">${isNew?`<button class="rm" type="button" data-del="${m.id}" aria-label="Delete ${esc(m.name)}">×</button>`:''}</span></div>`}).join('')}</div>`+
+  more('add','Add a new item','form',`<div class="addf"><label>Name<input id="nName" placeholder="e.g. Spicy Chicken Burger"></label>
+    <label>Category<select id="nCat">${Object.entries(CATS).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+    <label>Menu price (RM)<input id="nPrice" type="number" step="0.10" min="0" placeholder="10.90"></label>
+    <label>Food cost from supplier (RM, optional)<input id="nCost" type="number" step="0.05" min="0" placeholder="leave empty to estimate"></label>
+    <label class="tog"><input id="nSlow" type="checkbox"> Slow to make (hidden at the lunch rush)</label>
+    <button class="btn next" type="button" id="nAdd">Add to the menu</button><p class="small mut" id="nMsg">A new item starts with an average pairing score. In the pilot, POS orders show what it sells with.</p></div>`);
+}
+function stepRules(){
+  return askH('What are the rules?','<span class="lockb">🔒 Set by management</span>')+
+  guide('The lunch price, the minimum profit per meal and the side price.','Change one number. The count below updates. Then press Next.')+
+  `<div class="rulesf">
+    <label>Lunch price (RM)<input type="number" step="0.10" min="5" data-r="price" value="${(+$('price').value).toFixed(2)}"></label>
+    <label>Minimum profit per meal (RM)<input type="number" step="0.10" min="0" data-r="floor" value="${(+$('floor').value).toFixed(2)}"></label>
+    <label>Side add-on price (RM)<input type="number" step="0.10" min="0" data-r="addp" value="${(+$('addp').value).toFixed(2)}"></label>
+    <div><span class="lbl">Meal</span><div class="seg" id="fmt2">${[[2,'Main + drink'],[3,'Main + side + drink']].map(([v,l])=>`<button type="button" data-fm="${v}" aria-pressed="${S.fmt===v}">${l}</button>`).join('')}</div></div></div>
+  <div class="impact"><span>Lunch sets that pass now</span><b>${passNow().replace(' of ',' <small>of ')}</small></b><span class="mut">The AI never shows a meal below the minimum.</span></div>`;
+}
+function bindSteps(box){
+  box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{MSLOT=b.dataset.ms;drawAdv()});
+  box.querySelectorAll('[data-f]').forEach(inp=>inp.addEventListener('change',()=>{const id=inp.dataset.id,e=MEDIT.edits[id]={...(MEDIT.edits[id]||{})},orig=MENU_ORIG.find(m=>m.id===id);
+    if(inp.dataset.f==='price'){const v=+inp.value;if(v>0){if(orig&&Math.abs(v-orig.price)<.001)delete e.price;else e.price=v}}
+    if(inp.dataset.f==='cost'){if(inp.value==='')delete e.cost;else e.cost=Math.max(0,+inp.value)}
+    if(inp.dataset.f==='on'){if(inp.checked)delete e.off;else e.off=true}
+    if(!Object.keys(e).length)delete MEDIT.edits[id];saveMenu();drawAdv()}));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{MEDIT.added=MEDIT.added.filter(m=>m.id!==b.dataset.del);delete MEDIT.edits[b.dataset.del];saveMenu();drawAdv()});
+  const rs=box.querySelector('[data-reset]');if(rs)rs.onclick=()=>{MEDIT={edits:{},added:[]};saveMenu();drawAdv()};
+  const add=box.querySelector('#nAdd');if(add)add.onclick=()=>{const name=$('nName').value.trim(),price=+$('nPrice').value,cat=$('nCat').value;
+    if(!name||!(price>0)){$('nMsg').textContent='Type a name and a menu price first.';return}
+    const slot=['burger','coney','chicken'].includes(cat)?'main':['fries','rice'].includes(cat)?'side':'drink';
+    const id='N'+(Date.now()%100000);const it={id,name,slot,cat,price,pack:slot==='main'?.2:.1,prep:$('nSlow').checked?'slow':'fast'};
+    if($('nCost').value!=='')it.cost=Math.max(0,+$('nCost').value);MEDIT.added.push(it);OPEN.add=false;MSLOT=slot;saveMenu();drawAdv()};
+  box.querySelectorAll('[data-r]').forEach(inp=>inp.addEventListener('change',()=>{$(inp.dataset.r).value=(+inp.value).toFixed(2);drawAdv()}));
+  box.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{S.fmt=+b.dataset.fm;setSeg('fmt',S.fmt);drawAdv()});
+}
+
+// ---------- RULES drawer ----------
+function drawRules(){
+  $('ratioV').textContent=$('ratio').value+'%';$('liteV').textContent=$('lite').value+'%';
+  $('profiles').innerHTML=Object.values(TYPE).map(t=>`<li>${esc(t.note)}</li>`).join('')+'<li>Moods: Quick hides slow items; Filling moves bigger mains up; Try new moves A&amp;W signatures (Coney, RB Float) up.</li>';
+  const E=engine({...rules(),day:'lunch',busy:false});
+  $('hiddenList').innerHTML=E.hidden.length?E.hidden.slice(0,8).map(h=>`<li><b>${esc(h.m.name)}</b>: ${esc(h.why)}</li>`).join(''):'<li>Nothing hidden.</li>';
+}
+
+// ---------- AI (sample capability: real model calls) ----------
+let AI=null,BUSY=false,MBUSY=false;const HIST=[];
+const ctxText=()=>{const r=rules(),P=pilot();return JSON.stringify({today:new Date().toDateString(),rules:{price:r.price,minimum_profit:r.floor,format:r.fmt===2?'main+drink':'main+side+drink',extra_side_price:r.addp,food_cost_ratio:r.ratio},pilot_simulated:{day:'12 of 28',break_even_trade_down:+P.be.toFixed(3),avg_extra_profit:+P.avg.toFixed(2),decision:P.decision,outlets:P.rows.map(o=>({id:o.id,name:o.name,status:HL[o.h].label,meals:o.meals,trade_down:o.td,extra_profit:+o.profit.toFixed(2),wait_vs_control_min:o.wait,approved_mission:APPROVED[o.id]?APPROVED[o.id].mission:null}))},outlet_profiles_team_estimates:Object.fromEntries(Object.entries(TYPE).map(([k,t])=>[t.label,t.note]))})};
+const SYS=`You are Rooty, an AI analyst inside Rooty HQ, A&W Malaysia's pilot dashboard for the Rooty Meal Builder: a fixed-price RM9.90 weekday lunch (main + drink, optional side for RM2.90), sold on kiosks and the app, 11am-5pm. Management sets price and a minimum profit per meal; the kiosk shows 2-3 choices per step ranked by pairing, time of day, low food cost, the customer's mood (quick, filling, try new) and the outlet type (app members get one extra option), and hides any meal under the profit rule. Go rule: week 3-4 average extra profit >= RM10/outlet/day, >= 8 meals/day, trade-down below break-even, in 4 of 5 outlets. Adjust: RM0-10. Stop: below RM0 or wait > 1 min slower than control, 2 weeks running. Pilot numbers are SIMULATED demo data; say so if you cite them. Menu prices are real (A&W app, 18 Dec 2026); food cost is estimated as price x cost ratio.
+Use the tools for any number. Never invent numbers. Answer in simple English for a busy manager: at most 90 words, short sentences, numbers in RM. If the user asks to change a rule, call set_rules, then say what changed on screen. Do not suggest discounts on existing items.`;
+const TOOLS=[
+ {name:'get_pilot',description:'Current simulated pilot numbers per outlet, health status, break-even trade-down, approved missions and the Go/Adjust/Stop call.',inputSchema:{type:'object',properties:{}},execute:()=>JSON.parse(ctxText())},
+ {name:'test_rules',description:'Run the meal engine on the real menu with test rules, without changing the screen. Returns meals passing, average profit of top 5, top meals and what is hidden, plus the pilot result under these rules.',inputSchema:{type:'object',properties:{price:{type:'number'},minimum_profit:{type:'number'},daypart:{type:'string',enum:['lunch','aft']},kitchen_busy:{type:'boolean'},format:{type:'string',enum:['main+drink','main+side+drink']},food_cost_ratio:{type:'number',description:'0.30 to 0.50'},side_price:{type:'number'}}},
+  execute:i=>{const r={...rules(),day:'lunch',busy:false};if(i.price)r.price=i.price;if(i.minimum_profit!=null)r.floor=i.minimum_profit;if(i.daypart)r.day=i.daypart;if(i.kitchen_busy!=null)r.busy=i.kitchen_busy;if(i.format)r.fmt=i.format==='main+drink'?2:3;if(i.food_cost_ratio)r.ratio=i.food_cost_ratio;if(i.side_price!=null)r.addp=i.side_price;
+   const E=engine(r),unit=E.ce+ADDR*E.addc,be=unit/CREG;const rows=OUT.map(o=>({name:o.name,extra_profit:+(o.meals*unit-o.meals*o.td*CREG).toFixed(2)}));
+   return {rules_used:{price:r.price,minimum_profit:r.floor,daypart:r.day,kitchen_busy:r.busy,format:r.fmt===2?'main+drink':'main+side+drink',food_cost_ratio:r.ratio,side_price:r.addp},meals_passing:`${E.passing.length} of ${E.res.length}`,avg_profit_top5:+E.ce.toFixed(2),break_even_trade_down:+be.toFixed(3),top_meals:E.passing.slice(0,3).map(x=>({meal:x.c.map(z=>z.name).join(' + '),profit:+x.contrib.toFixed(2)})),hidden:E.hidden.slice(0,5).map(h=>`${h.m.name}: ${h.why}`),pilot_if_these_rules_simulated:rows,note:'Assumes the same meals and trade-down per outlet; real demand may change with price.'}}},
+ {name:'set_rules',description:'Change the rules on screen (the manager asked for it).',inputSchema:{type:'object',properties:{price:{type:'number'},minimum_profit:{type:'number'},format:{type:'string',enum:['main+drink','main+side+drink']}}},
+  execute:i=>{if(i.price)$('price').value=(+i.price).toFixed(2);if(i.minimum_profit!=null)$('floor').value=(+i.minimum_profit).toFixed(2);if(i.format){S.fmt=i.format==='main+drink'?2:3;setSeg('fmt',S.fmt)}drawAll();return {ok:true,now:{price:+$('price').value,minimum_profit:+$('floor').value,format:S.fmt===2?'main+drink':'main+side+drink'}}}},
+ {name:'explain_kiosk',description:'What one outlet\'s kiosk shows for a time and a customer mood, and why: meals with scores and profit, the side offered first, and hidden items with reasons.',inputSchema:{type:'object',properties:{outlet_id:{type:'number'},time:{type:'string',enum:['lunch','aft']},mood:{type:'string',enum:['quick','filling','fresh']}}},
+  execute:i=>{const o=oById(i.outlet_id||S.outlet)||OUT[0];const r={...rules(),day:i.time||'lunch',busy:false},E=engine(r,outletCtx(o,i.mood||'quick'));
+   return {outlet:o.name,time:r.day,mood:i.mood||'quick',meals_shown:picks(E,i.mood||'quick',(APPROVED[o.id]||{}).lead_main).map(x=>({meal:x.c.map(z=>z.name).join(' + '),profit:+x.contrib.toFixed(2)})),side_offered_first:(sidesFor(E,o)[0]||{}).m?.name||null,approved_mission:APPROVED[o.id]||null,hidden:E.hidden.slice(0,6).map(h=>`${h.m.name}: ${h.why}`)}}}];
+const CHIPS=['Which outlet needs help first?','Should we go, adjust or stop?','What if the price is RM10.90?','Set the minimum profit to RM3.50'];
+function bubble(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('msgs').appendChild(d);d.scrollIntoView({block:'end'});return d}
+async function ask(q){
+  if(BUSY||!q.trim())return;
+  if(!AI){bubble('a','The AI assistant runs in the full version. Everything else in this demo works.');return}
+  BUSY=true;$('send').disabled=true;bubble('u',q);const out=bubble('a','Thinking…');
+  HIST.push({role:'user',content:q});
+  const msgs=[{role:'user',content:SYS+'\n\nLive context: '+ctxText()+'\n\nFirst question: '+HIST[0].content},...HIST.slice(1)];
+  try{
+    const r=await AI(msgs,{tools:TOOLS.map(t=>({...t,execute:x=>{bubble('t','AI used: '+t.name.replace('_',' '));return t.execute(x||{})}})),cache:false,onText:({text})=>{out.textContent=text}});
+    out.textContent=r.text;HIST.push({role:'assistant',content:r.text});
+  }catch(e){out.textContent=e.code==='rate_limited'?'Too many questions at once. Try again in a minute.':e.code==='not_granted'?'AI access was not allowed. Allow it to chat.':'The AI could not answer: '+(e.message||'error');HIST.pop()}
+  BUSY=false;$('send').disabled=false;
+}
+$('chips').innerHTML=CHIPS.map((c,i)=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('');
+$('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>ask(CHIPS[+b.dataset.i]));
+$('compose').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value;$('q').value='';ask(q)});
+
+// AI missions: one call writes a summary, a mission and a kiosk change for each outlet
+async function writeMissions(only){
+  const busyEls=()=>[$('misBtn'),$('sumBtn'),$('another')].filter(Boolean);
+  if(MBUSY)return;
+  const say=t=>{if($('hqai')&&!$('hq').hidden)$('hqai').querySelector('p').textContent=t;else if($('odSum'))$('odSum').innerHTML=`<p class="mut">${esc(t)}</p>`};
+  if(!AI){say('The AI mission writer runs in the full version. Everything else in this demo works.');return}
+  MBUSY=true;busyEls().forEach(b=>b.disabled=true);say(only?'✦ Thinking of another mission…':'✦ Reading each outlet\'s numbers and writing missions… about 20 seconds.');
+  const P=pilot();let ok=false;
+  const data=P.rows.filter(o=>!only||o.id===+only).map(o=>{const E=engine({...rules(),day:'lunch',busy:false},{hide:TYPE[o.type].hide});
+    return {id:o.id,name:o.name,type:TYPE[o.type].label,status:HL[o.h].label,meals_per_day:o.meals,trade_down:o.td,extra_profit_per_day:+o.profit.toFixed(2),lunch_wait_vs_control_min:o.wait,
+     mains_allowed:[...new Set(E.passing.map(x=>x.c[0].id))].map(id=>({id,name:byId(id).name})),
+     sides_allowed:E.addSides.map(x=>({id:x.m.id,name:x.m.name,adds_profit:+x.p.toFixed(2)})),
+     previous_mission:only&&MIS[o.id]?MIS[o.id].mission:undefined}});
+  const prompt=`${SYS}\n\nSIMULATED pilot data, day 12 of 28 (break-even trade-down ${pct(P.be)}): ${JSON.stringify(data)}\nOutlet profiles (team estimates): ${JSON.stringify(Object.values(TYPE).map(t=>t.note))}\n\nFor ${only?'this outlet':'each outlet'}, write a weekly mission a store manager can act on, aimed at that outlet's weakest number and fitting its type. ${only?'It must be different from previous_mission. ':''}No discounts. Return ONLY JSON:\n{${only?'':'"hq":"one sentence for HQ: the biggest opportunity this week",'}"outlets":[{"id":1,"summary":"two short sentences: how it is doing and the main reason","mission":"max 12 words, starts with a verb","metric":"trade_down | meals | wait | profit","target":0,"lead_main":"one id from mains_allowed to show first on this outlet's kiosk","upsell_side":"one id from sides_allowed to offer first","kiosk_tip":"max 12 words: why this kiosk change helps"}]}\nUnits for target: trade_down as a share (0.30), wait in minutes vs control, meals per day, profit in RM per day.`;
+  try{
+    const r=await AI(prompt,{cache:false});
+    const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+    let n=0;
+    (j.outlets||[]).forEach(x=>{const o=oById(x.id),d=data.find(z=>z.id===+x.id);if(!o||!d)return;
+      if(!METRIC[x.metric]||!isFinite(+x.target))return;
+      if(!d.mains_allowed.some(m=>m.id===x.lead_main)||!d.sides_allowed.some(m=>m.id===x.upsell_side))return;
+      MIS[o.id]={summary:String(x.summary||'').slice(0,260),mission:String(x.mission||'').slice(0,110),metric:x.metric,target:+x.target,lead_main:x.lead_main,upsell_side:x.upsell_side,kiosk_tip:String(x.kiosk_tip||'').slice(0,110)};
+      delete APPROVED[o.id];n++});
+    if(!only&&j.hq)HQSUM=String(j.hq).slice(0,220);
+    save();
+    if(n)ok=true;else say('The AI answer did not match the menu rules, so nothing was saved. Try again.');
+  }catch(e){say(e.code==='rate_limited'?'Too many requests. Try again in a minute.':'The AI could not write missions: '+(e.message||'error'))}
+  MBUSY=false;if(ok)route();else busyEls().forEach(b=>b.disabled=false);
+}
+
+// This week's news: AI with web search
+$('briefBtn').onclick=async()=>{
+  if(!AI){$('brief').innerHTML='<p class="mut">AI is not available in this view.</p>';return}
+  const lim=await AI.limits?.().catch(()=>({}))||{};
+  $('briefBtn').disabled=true;$('brief').innerHTML='<p class="prog2">Searching the web for this week\'s news… this takes about a minute.</p>';
+  const day=new Date().toDateString();
+  const prompt=`Today is ${day}. You are a market analyst for A&W Malaysia (fast food, RM9.90 lunch pilot, no new discounts). Search the web for news from the last 7 days about: McDonald's Malaysia, KFC Malaysia, Marrybrown, Texas Chicken Malaysia, ZUS Coffee, A&W Malaysia; and Malaysian government policy that affects quick-service restaurants (SST, minimum wage, fuel or food subsidies, food prices, halal, PDPA).
+Return ONLY JSON: {"takeaway":"one sentence for A&W this week","rivals":[{"brand":"","headline":"","meaning":"what it means for A&W, max 20 words","date":"","url":""}],"policy":[{"topic":"","headline":"","meaning":"max 20 words","date":"","url":""}]}. Max 5 rivals and 4 policy items. Only include items you actually found, each with its https URL and date. If nothing is found for a group, return an empty list. Be neutral on politics.`;
+  try{
+    const r=await AI(prompt,{webSearch:!!lim.webSearch,cache:false,modelTier:'default'});
+    let j;try{j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{j=null}
+    const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">Source</a>`:'';
+    const list=(a,k)=>a&&a.length?a.map(x=>`<div class="item"><b>${esc(x[k]||'')}: ${esc(x.headline||'')}</b><p>${esc(x.meaning||'')}</p><p class="small mut">${esc(x.date||'')} ${link(x.url)}</p></div>`).join(''):'<p class="mut">Nothing found this week.</p>';
+    if(j){$('brief').innerHTML=`<p class="take">${esc(j.takeaway||'')}</p><div class="card"><h3>Rivals</h3>${list(j.rivals,'brand')}</div><div class="card" style="margin-top:12px"><h3>Policy</h3>${list(j.policy,'topic')}</div>`+
+      (r.sources&&r.sources.length?`<details class="card" style="margin-top:12px"><summary>All sources the AI read (${r.sources.length})</summary><ul class="small">${r.sources.filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul></details>`:'')+
+      `<p class="small mut" style="margin-top:10px">Written by AI from web search on ${esc(day)}${lim.webSearch?'':' (web search was not available, so the AI answered from memory: treat as unchecked)'}.</p>`}
+    else $('brief').innerHTML=`<p>${esc(r.text)}</p>`;
+  }catch(e){$('brief').innerHTML=`<p class="mut">${esc(e.code==='rate_limited'?'Too many requests. Try again in a minute.':'The AI could not finish the brief: '+(e.message||'error'))}</p>`}
+  $('briefBtn').disabled=false};
+
+// ---------- wiring ----------
+$('mark').innerHTML=LOGO_URL?`<img src="${esc(LOGO_URL)}" alt="">`:`<svg viewBox="0 0 64 64">${ICON_IN.rootbeer}</svg>`;
+function setSeg(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==String(v)))}
+function openD(id){const d=$(id);if(id==='dRules')drawRules();if(!d.open)d.showModal()}
+function bindOpen(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openD(b.dataset.open))}
+bindOpen(document);
+document.querySelectorAll('dialog').forEach(d=>{d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()})});
+$('dOutlet').innerHTML=OUT.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+$('dOutlet').onchange=e=>{S.outlet=+e.target.value;K={step:'home'};drawKiosk()};
+$('dTime').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.time=b.dataset.v;setSeg('dTime',S.time);K={step:'home'};drawKiosk()});
+$('dBusy').onchange=e=>{S.busy=e.target.checked;K={step:'home'};drawKiosk()};
+$('dMember').onchange=e=>{S.member=e.target.checked;if(K.step==='meal'||K.step==='side')K={step:'home'};drawKiosk()};
+$('advTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash='advanced-'+b.dataset.v});
+$('fmt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.fmt=+b.dataset.v;setSeg('fmt',S.fmt);K={step:'home'};drawAll()});
+['price','floor','addp','ratio','lite'].forEach(id=>$(id).addEventListener('input',()=>{drawRules();drawAll()}));
+$('toMgr').onclick=()=>{location.hash='outlet-'+S.outlet};
+$('openK').onclick=()=>{$('dOutlet').value=S.outlet;S.time='lunch';setSeg('dTime','lunch');K={step:'home'};location.hash='kiosk'};
+$('back').onclick=()=>{location.hash='manager'};
+$('m-kiosk').onclick=()=>{location.hash='kiosk'};
+$('m-admin').onclick=()=>{location.hash='manager'};
+function drawAll(){route()}
+function route(){
+  const h=location.hash.slice(1),adv=h.startsWith('advanced'),isK=!(h==='manager'||h.startsWith('outlet-')||adv);
+  $('v-kiosk').hidden=!isK;$('v-admin').hidden=isK;
+  $('m-kiosk').setAttribute('aria-selected',isK);$('m-admin').setAttribute('aria-selected',!isK);
+  if(isK){$('dOutlet').value=S.outlet;drawKiosk();return}
+  const od=h.startsWith('outlet-');$('hq').hidden=od||adv;$('od').hidden=!od;$('adv').hidden=!adv;
+  $('t-over').setAttribute('aria-current',!adv);$('t-adv').setAttribute('aria-current',adv);
+  if(adv){const s={profit:'4',score:'5',menu:'3'}[h.split('-')[1]]||h.split('-')[1];if(['1','2','3','4','5'].includes(s))ADV=s;drawAdv()}
+  else if(od)drawOutlet(h.slice(7));else drawHQ();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+window.claude?.use?.('sample').then(s=>{AI=s;if(!s)$('aiState').textContent='AI assistant: full version only'}).catch(()=>{});
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+</body>
+</html>
