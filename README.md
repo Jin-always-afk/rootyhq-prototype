@@ -2,7 +2,6 @@
 
 A working prototype for **Rooty Meal Builder**: a fixed-price RM9.90 weekday lunch for a fast-food chain, where managers set the rules and AI picks the options.
 
-**Live demo: https://USERNAME.github.io/rooty-hq/**
 
 Built for the Kabel DXP Business Challenge (A&W Malaysia case, December 2026) by Team Putra Learner.
 
@@ -41,6 +40,3 @@ Rooty Meal Builder is a new RM9.90 weekday lunch rather than a price cut:
 
 One self-contained HTML file. No build step, no dependencies, no tracking. Open `index.html` in any modern browser, or use the live link above.
 
-## Team
-
-Team Putra Learner, Universiti Putra Malaysia — Chong Jin (BBA), Ang Joe Win (Accounting), Teoh Xiao Yong (Data Science).
